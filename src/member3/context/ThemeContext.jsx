@@ -24,7 +24,7 @@
 // ============================================================================
 
 /* eslint-disable react-refresh/only-export-components */
-import React, { createContext, useContext, useState, useEffect } from 'react'
+import React, { createContext, useContext, useState, useEffect, useCallback, useMemo } from 'react'
 
 // 1. Create the Context object
 export const ThemeContext = createContext()
@@ -52,20 +52,23 @@ export function ThemeProvider({ children }) {
   }, [theme])
 
   // Helper function to toggle between 'dark' and 'light'
-  function toggleTheme() {
+  const toggleTheme = useCallback(() => {
     setTheme((prevTheme) => (prevTheme === 'dark' ? 'light' : 'dark'))
-  }
+  }, [])
 
   // Boolean helper for convenience
   const isDark = theme === 'dark'
 
-  // The value object shared with all consuming components
-  const value = {
-    theme,        // 'dark' | 'light'
-    isDark,       // boolean helper
-    toggleTheme,  // function to switch themes
-    setTheme      // function to directly set 'dark' or 'light'
-  }
+  // Memoized value object so consumers only re-render when theme changes
+  const value = useMemo(
+    () => ({
+      theme,
+      isDark,
+      toggleTheme,
+      setTheme
+    }),
+    [theme, isDark, toggleTheme],
+  )
 
   return (
     <ThemeContext.Provider value={value}>

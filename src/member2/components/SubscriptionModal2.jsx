@@ -1,3 +1,4 @@
+import { X } from 'lucide-react'
 import {
   CATEGORY_OPTIONS,
   BILLING_CYCLE_OPTIONS,
@@ -36,7 +37,7 @@ export default function SubscriptionModal2({
             aria-label="Close modal"
             onClick={onClose}
           >
-            ✕
+            <X size={16} aria-hidden="true" />
           </button>
         </div>
 

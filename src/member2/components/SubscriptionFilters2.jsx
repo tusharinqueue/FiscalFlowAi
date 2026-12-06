@@ -1,3 +1,4 @@
+import { Search, X } from 'lucide-react'
 import {
   CATEGORY_OPTIONS,
   BILLING_CYCLE_OPTIONS,
@@ -20,7 +21,9 @@ export default function SubscriptionFilters2({
     <section className="m2-controls-panel" id="subscriptions-controls">
       {/* Search Input Box */}
       <div className="m2-search-box">
-        <span className="m2-search-icon" aria-hidden="true">🔍</span>
+        <span className="m2-search-icon" aria-hidden="true">
+          <Search size={15} />
+        </span>
         <input
           type="text"
           id="search-subscriptions-input"
@@ -36,7 +39,7 @@ export default function SubscriptionFilters2({
             aria-label="Clear search"
             onClick={() => setSearchTerm('')}
           >
-            ✕
+            <X size={14} aria-hidden="true" />
           </button>
         )}
       </div>

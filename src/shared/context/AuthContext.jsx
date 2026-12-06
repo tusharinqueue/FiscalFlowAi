@@ -1,4 +1,4 @@
-import { useCallback } from 'react'
+import { useCallback, useMemo } from 'react'
 import { useLocalStorage } from '../hooks/useLocalStorage'
 import { DEFAULT_USER_PROFILE } from '../constants/user'
 import { AuthContext } from './authContextDef'
@@ -34,8 +34,13 @@ export function AuthProvider({ children }) {
     })
   }, [setUser])
 
+  const value = useMemo(
+    () => ({ user, login, logout, updateProfile }),
+    [user, login, logout, updateProfile],
+  )
+
   return (
-    <AuthContext.Provider value={{ user, login, logout, updateProfile }}>
+    <AuthContext.Provider value={value}>
       {children}
     </AuthContext.Provider>
   )

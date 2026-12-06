@@ -1,6 +1,7 @@
 // Ye lazy-loaded component live Frankfurter REST API FX rates ke saath investment tiers (FD, MF, Stocks) dikhata hai
 // Isme 4 states cleanly handle hoti hain: loading, error + retry, empty state, aur success cards
 import React, { memo } from 'react'
+import { AlertTriangle, RefreshCw } from 'lucide-react'
 import Button4 from './Button4'
 import { CURRENCY_META } from '../utils/investmentMath4'
 
@@ -60,7 +61,7 @@ const InvestmentRecommendations4 = memo(function InvestmentRecommendations4({
             onClick={toggleSimulateFailure}
             title="Toggle simulated API failure for demonstration"
           >
-            {simulateFailure ? '🔴 Failure Mode ON' : '🟢 Live API Mode'}
+            {simulateFailure ? 'Failure Mode ON' : 'Live API Mode'}
           </button>
         </div>
       </div>
@@ -77,13 +78,15 @@ const InvestmentRecommendations4 = memo(function InvestmentRecommendations4({
       {!loadingApi && errorApi && (
         <div className="api-error-card" role="alert">
           <div className="api-error-content">
-            <span className="api-error-icon" aria-hidden="true">🚨</span>
+            <span className="api-error-icon" aria-hidden="true">
+              <AlertTriangle size={20} />
+            </span>
             <div>
               <div className="api-error-title">Failed to Fetch Market Data</div>
               <div className="api-error-msg">{errorApi}</div>
             </div>
           </div>
-          <Button4 variant="outline" onClick={retry} isLoading={loadingApi} icon="🔄">Retry</Button4>
+          <Button4 variant="outline" onClick={retry} isLoading={loadingApi} icon={<RefreshCw size={14} />}>Retry</Button4>
         </div>
       )}
 
@@ -91,14 +94,14 @@ const InvestmentRecommendations4 = memo(function InvestmentRecommendations4({
       {!loadingApi && !errorApi && (isEmptyApi || (invData && invData.length === 0)) && (
         <div className="api-empty-card">
           <p>No investment recommendations or exchange rates are currently available.</p>
-          <Button4 variant="outline" onClick={retry} icon="🔄">Reload Rates</Button4>
+          <Button4 variant="outline" onClick={retry} icon={<RefreshCw size={14} />}>Reload Rates</Button4>
         </div>
       )}
 
       {/* State 4: Success state — 3 risk tiers ke SIP aur estimated returns render karna */}
       {!loadingApi && !errorApi && !isEmptyApi && invData && invData.length > 0 && (
         <>
-          <p style={{ color: '#8899bb', fontSize: '14px', marginBottom: '20px' }}>
+          <p style={{ color: 'var(--gd-muted)', fontSize: '14px', marginBottom: '20px' }}>
             Based on live FX rates, invest monthly in <strong>{selectedCurrency}</strong> to reach your remaining{' '}
             <strong>{formatInSelectedCurrency(remaining)}</strong> in {monthsRemaining} months.
           </p>
@@ -113,7 +116,7 @@ const InvestmentRecommendations4 = memo(function InvestmentRecommendations4({
                   </div>
                   <div className="inv-card-title">{inv.name}</div>
                   <div className="inv-rate">
-                    {inv.displayRate} <span style={{ fontSize: '14px', color: '#8899bb', fontWeight: '400' }}>p.a.</span>
+                    {inv.displayRate} <span style={{ fontSize: '14px', color: 'var(--gd-muted)', fontWeight: '400' }}>p.a.</span>
                   </div>
                   <div className="inv-detail">
                     <span>Monthly SIP:</span>
@@ -121,7 +124,7 @@ const InvestmentRecommendations4 = memo(function InvestmentRecommendations4({
                   </div>
                   <div className="inv-detail">
                     <span>Est. Returns:</span>
-                    <span style={{ color: '#34d399' }}>+{formatInSelectedCurrency(totalReturns)}</span>
+                    <span style={{ color: 'var(--gd-teal)' }}>+{formatInSelectedCurrency(totalReturns)}</span>
                   </div>
                 </article>
               )

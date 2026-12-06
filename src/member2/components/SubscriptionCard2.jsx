@@ -1,16 +1,24 @@
+import { memo, useMemo } from 'react'
+import { AlertTriangle, Clock3 } from 'lucide-react'
+import { CategoryIcon } from '../../components/ui/category-icon'
 import {
-  CATEGORY_ICONS,
   getDaysUntilRenewal,
   getRenewalStatus
 } from '../utils/subscriptionUtils2'
 
-export default function SubscriptionCard2({ sub, onEdit, onDelete }) {
-  const daysUntil =
-    sub.status === 'Active' && sub.nextRenewalDate
-      ? getDaysUntilRenewal(sub.nextRenewalDate)
-      : null
+function SubscriptionCard2({ sub, onEdit, onDelete }) {
+  const daysUntil = useMemo(
+    () =>
+      sub.status === 'Active' && sub.nextRenewalDate
+        ? getDaysUntilRenewal(sub.nextRenewalDate)
+        : null,
+    [sub.status, sub.nextRenewalDate],
+  )
 
-  const renewalStatus = daysUntil !== null ? getRenewalStatus(daysUntil) : null
+  const renewalStatus = useMemo(
+    () => (daysUntil !== null ? getRenewalStatus(daysUntil) : null),
+    [daysUntil],
+  )
 
   return (
     <article className="m2-sub-card" id={`sub-card-${sub.id}`}>
@@ -18,7 +26,7 @@ export default function SubscriptionCard2({ sub, onEdit, onDelete }) {
       <div className="m2-sub-card__top">
         <span className="m2-category-badge">
           <span className="m2-category-badge__icon">
-            {CATEGORY_ICONS[sub.category] || '💳'}
+            <CategoryIcon category={sub.category} size={14} />
           </span>
           {sub.category}
         </span>
@@ -45,7 +53,7 @@ export default function SubscriptionCard2({ sub, onEdit, onDelete }) {
           id={`renewal-alert-${sub.id}`}
         >
           <span className="m2-renewal-alert__icon" aria-hidden="true">
-            {renewalStatus.cls === 'overdue' ? '⚠️' : '⚡'}
+            {renewalStatus.cls === 'overdue' ? <AlertTriangle size={14} /> : <Clock3 size={14} />}
           </span>
           <span className="m2-renewal-alert__text">{renewalStatus.text}</span>
         </div>
@@ -93,3 +101,5 @@ export default function SubscriptionCard2({ sub, onEdit, onDelete }) {
     </article>
   )
 }
+
+export default memo(SubscriptionCard2)

@@ -1,10 +1,21 @@
 // Transactions1.jsx – Full Transactions page for FiscalFlow AI (Member 1)
 // All logic is in this one file: Add, Edit, Delete, localStorage, validation, Export
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useMemo, useCallback } from 'react'
 import { useSelector, useDispatch } from 'react-redux'
-import jsPDF from 'jspdf'
-import autoTable from 'jspdf-autotable'
+import {
+  AlertTriangle,
+  Check,
+  Download,
+  FileSpreadsheet,
+  FileText,
+  Inbox,
+  Pencil,
+  Search,
+  Trash2,
+  X,
+} from 'lucide-react'
+import { CategoryIcon } from '../../components/ui/category-icon'
 import {
   addTransaction,
   editTransaction,
@@ -16,7 +27,6 @@ import {
 import '../styles/theme1.css'
 import '../styles/txnpage1.css'
 
-// Sort options available in the dropdown
 const SORT_OPTIONS = [
   { value: 'newest', label: 'Newest first' },
   { value: 'oldest', label: 'Oldest first' },
@@ -39,17 +49,6 @@ const EMPTY_FORM = {
   category: '',
   date: '',
   description: ''
-}
-
-// Category icon map – matches what the Dashboard uses
-const CATEGORY_ICONS = {
-  Food: '🍔',
-  Transport: '🚗',
-  Shopping: '🛍️',
-  Entertainment: '🎬',
-  Bills: '📋',
-  Salary: '💼',
-  Other: '📦',
 }
 
 
@@ -142,49 +141,42 @@ export default function Transactions1() {
   }, [selectedTxn])
 
 
-  //   Summary calculations   
-  // filter() picks only income transactions, reduce() adds up their amounts
-  const totalIncome = transactions
-    .filter(t => t.type === 'income')
-    .reduce((sum, t) => sum + t.amount, 0)
+  // Summary calculations memoized so modal typing doesn't recompute totals
+  const { totalIncome, totalExpense, balance } = useMemo(() => {
+    let income = 0
+    let expense = 0
+    for (const t of transactions) {
+      if (t.type === 'income') income += t.amount
+      else if (t.type === 'expense') expense += t.amount
+    }
+    return { totalIncome: income, totalExpense: expense, balance: income - expense }
+  }, [transactions])
 
-  // Same for expenses
-  const totalExpense = transactions
-    .filter(t => t.type === 'expense')
-    .reduce((sum, t) => sum + t.amount, 0)
-
-  // Balance = income minus expenses
-  const balance = totalIncome - totalExpense
-
-  // ── Derived: filtered + sorted transactions ───────────────────
-  // We NEVER store these in state – they are computed fresh on every render.
-  // This means Add / Edit / Delete always operate on the real `transactions`
-  // array and the summary cards always reflect the full dataset.
-
-  const displayedTransactions = transactions
-    // 1. filter by type
-    .filter(txn => typeFilter === 'all' || txn.type === typeFilter)
-    // 2. filter by search query (case-insensitive, trimmed)
-    .filter(txn => txn.title.toLowerCase().includes(searchQuery.trim().toLowerCase()))
-    // 3. sort – we spread into a new array first so we never mutate React state
-    .slice()  // copy so .sort() doesn't touch the original
-    .sort((a, b) => {
-      if (sortOrder === 'newest') return new Date(b.date) - new Date(a.date)
-      if (sortOrder === 'oldest') return new Date(a.date) - new Date(b.date)
-      if (sortOrder === 'highest') return b.amount - a.amount
-      if (sortOrder === 'lowest') return a.amount - b.amount
-      return 0
-    })
+  // Filtered + sorted transactions memoized on dependencies
+  const displayedTransactions = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase()
+    return transactions
+      .filter(txn => typeFilter === 'all' || txn.type === typeFilter)
+      .filter(txn => txn.title.toLowerCase().includes(q))
+      .slice()
+      .sort((a, b) => {
+        if (sortOrder === 'newest') return new Date(b.date) - new Date(a.date)
+        if (sortOrder === 'oldest') return new Date(a.date) - new Date(b.date)
+        if (sortOrder === 'highest') return b.amount - a.amount
+        if (sortOrder === 'lowest') return a.amount - b.amount
+        return 0
+      })
+  }, [transactions, typeFilter, searchQuery, sortOrder])
 
   // True when the user has typed something or selected a filter
   const hasActiveFilters = searchQuery.trim() !== '' || typeFilter !== 'all'
 
   // Reset all search/filter/sort controls to defaults
-  function clearFilters() {
+  const clearFilters = useCallback(() => {
     setSearchQuery('')
     setTypeFilter('all')
     setSortOrder('newest')
-  }
+  }, [])
 
 
   // ── Form Validation Rules ─────────────────────────────────────
@@ -478,8 +470,12 @@ export default function Transactions1() {
     URL.revokeObjectURL(url)
   }
 
-  /** Build and trigger download of a PDF report */
-  function generatePDF(rows) {
+  /** Build and trigger download of a PDF report (lazy-loads jsPDF only on export) */
+  async function generatePDF(rows) {
+    const [{ default: jsPDF }, { default: autoTable }] = await Promise.all([
+      import('jspdf'),
+      import('jspdf-autotable'),
+    ])
     const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' })
 
     // ── Colour palette matching the app theme ─────────────────────
@@ -691,9 +687,9 @@ export default function Transactions1() {
       if (exportForm.format === 'csv') {
         generateCSV(rows)
       } else {
-        generatePDF(rows)
+        await generatePDF(rows)
       }
-      setExportSuccess(`✓ ${rows.length} transaction${rows.length !== 1 ? 's' : ''} exported successfully.`)
+      setExportSuccess(`${rows.length} transaction${rows.length !== 1 ? 's' : ''} exported successfully.`)
       // Auto-close after 1.6 s so the user sees the success message
       setTimeout(() => closeExportModal(), 1600)
     } catch (err) {
@@ -720,11 +716,7 @@ export default function Transactions1() {
             onClick={openExportModal}
             aria-label="Export transactions"
           >
-            <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
-              <polyline points="7 10 12 15 17 10"/>
-              <line x1="12" y1="15" x2="12" y2="3"/>
-            </svg>
+            <Download size={15} aria-hidden="true" />
             Export
           </button>
           <button className="t1-btn-add" onClick={openAddForm}>
@@ -764,7 +756,7 @@ export default function Transactions1() {
                 onClick={() => setSearchQuery('')}
                 aria-label="Clear search"
               >
-                ✕
+                <X size={14} aria-hidden="true" />
               </button>
             )}
           </div>
@@ -835,7 +827,9 @@ export default function Transactions1() {
 
         /* ── Case 1: user has no transactions at all ── */
         <div className="t1-empty">
-          <div className="t1-empty__icon">📭</div>
+          <div className="t1-empty__icon" aria-hidden="true">
+            <Inbox size={40} />
+          </div>
           <p className="t1-empty__title">No transactions yet</p>
           <p className="t1-empty__sub">Add your first transaction to start tracking your finances.</p>
         </div>
@@ -844,7 +838,9 @@ export default function Transactions1() {
 
         /* ── Case 2: transactions exist but none match the current search/filter ── */
         <div className="t1-empty t1-empty--filtered">
-          <div className="t1-empty__icon">🔍</div>
+          <div className="t1-empty__icon" aria-hidden="true">
+            <Search size={36} />
+          </div>
           <p className="t1-empty__title">No transactions found</p>
           {searchQuery.trim() ? (
             <p className="t1-empty__sub">
@@ -876,7 +872,7 @@ export default function Transactions1() {
               {/* Left side: category icon bubble + title + meta */}
               <div className="t1-item__left">
                 <div className="t1-item__icon">
-                  {CATEGORY_ICONS[txn.category] || (txn.type === 'income' ? '💰' : '💸')}
+                  <CategoryIcon category={txn.category} type={txn.type} size={18} />
                 </div>
                 <div className="t1-item__info">
                   <strong className="t1-item__title">{txn.title}</strong>
@@ -952,14 +948,16 @@ export default function Transactions1() {
             {/* Modal header */}
             <div className="t1-modal__header">
               <h2>{editingId ? 'Edit Transaction' : 'Add Transaction'}</h2>
-              <button className="t1-modal__close" onClick={closeModal} aria-label="Close">✕</button>
+              <button className="t1-modal__close" onClick={closeModal} aria-label="Close">
+                <X size={16} aria-hidden="true" />
+              </button>
             </div>
 
             {/* Controlled Form with React Form Handling & Validation */}
             <form onSubmit={handleSubmit} noValidate>
 
               {/* Top-level error summary banner */}
-              {formError && <p className="t1-form-error" role="alert">⚠ {formError}</p>}
+              {formError && <p className="t1-form-error" role="alert"><AlertTriangle size={14} aria-hidden="true" /> {formError}</p>}
 
               {/* Title field */}
               <div className="t1-field">
@@ -978,7 +976,7 @@ export default function Transactions1() {
                 />
                 {touched.title && errors.title && (
                   <span id="t1-title-error" className="t1-field-error" role="alert">
-                    ⚠ {errors.title}
+                    {errors.title}
                   </span>
                 )}
               </div>
@@ -1003,7 +1001,7 @@ export default function Transactions1() {
                   />
                   {touched.amount && errors.amount && (
                     <span id="t1-amount-error" className="t1-field-error" role="alert">
-                      ⚠ {errors.amount}
+                      {errors.amount}
                     </span>
                   )}
                 </div>
@@ -1022,7 +1020,7 @@ export default function Transactions1() {
                   />
                   {touched.date && errors.date && (
                     <span id="t1-date-error" className="t1-field-error" role="alert">
-                      ⚠ {errors.date}
+                      {errors.date}
                     </span>
                   )}
                 </div>
@@ -1051,7 +1049,7 @@ export default function Transactions1() {
                 </div>
                 {touched.type && errors.type && (
                   <span className="t1-field-error" role="alert">
-                    ⚠ {errors.type}
+                    {errors.type}
                   </span>
                 )}
               </div>
@@ -1077,7 +1075,7 @@ export default function Transactions1() {
                 </select>
                 {touched.category && errors.category && (
                   <span id="t1-category-error" className="t1-field-error" role="alert">
-                    ⚠ {errors.category}
+                    {errors.category}
                   </span>
                 )}
               </div>
@@ -1141,7 +1139,7 @@ export default function Transactions1() {
                 onClick={() => setSelectedTxn(null)}
                 aria-label="Close details"
               >
-                ✕
+                <X size={16} aria-hidden="true" />
               </button>
             </div>
 
@@ -1151,7 +1149,7 @@ export default function Transactions1() {
               {/* Icon bubble + title + income/expense badge */}
               <div className="t1-drawer__icon-row">
                 <span className="t1-drawer__big-icon">
-                  {CATEGORY_ICONS[selectedTxn.category] || (selectedTxn.type === 'income' ? '💰' : '💸')}
+                  <CategoryIcon category={selectedTxn.category} type={selectedTxn.type} size={22} />
                 </span>
                 <div>
                   <p className="t1-drawer__name">{selectedTxn.title}</p>
@@ -1197,13 +1195,13 @@ export default function Transactions1() {
                   className="t1-btn-edit"
                   onClick={() => { openEditForm(selectedTxn); setSelectedTxn(null) }}
                 >
-                  ✏ Edit
+                  <Pencil size={14} aria-hidden="true" /> Edit
                 </button>
                 <button
                   className="t1-btn-delete"
                   onClick={() => { setItemToDelete(selectedTxn.id); setSelectedTxn(null) }}
                 >
-                  🗑 Delete
+                  <Trash2 size={14} aria-hidden="true" /> Delete
                 </button>
               </div>
 
@@ -1223,25 +1221,25 @@ export default function Transactions1() {
 
             {/* Modal header */}
             <div className="t1-modal__header">
-              <h2>
-                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ verticalAlign: 'middle', marginRight: 8, color: 'var(--m1-accent-light)' }} aria-hidden="true">
-                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
-                  <polyline points="7 10 12 15 17 10"/>
-                  <line x1="12" y1="15" x2="12" y2="3"/>
-                </svg>
+              <h2 style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}>
+                <Download size={18} aria-hidden="true" />
                 Export Transaction History
               </h2>
-              <button className="t1-modal__close" onClick={closeExportModal} aria-label="Close export modal">✕</button>
+              <button className="t1-modal__close" onClick={closeExportModal} aria-label="Close export modal">
+                <X size={16} aria-hidden="true" />
+              </button>
             </div>
 
             {/* Error message */}
             {exportError && (
-              <p className="t1-form-error" role="alert">⚠ {exportError}</p>
+              <p className="t1-form-error" role="alert"><AlertTriangle size={14} aria-hidden="true" /> {exportError}</p>
             )}
 
             {/* Success message */}
             {exportSuccess && (
-              <p className="t1-export-success" role="status">{exportSuccess}</p>
+              <p className="t1-export-success" role="status" style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                <Check size={14} aria-hidden="true" /> {exportSuccess}
+              </p>
             )}
 
             {/* ── A: File Format ── */}
@@ -1257,7 +1255,9 @@ export default function Transactions1() {
                     onChange={handleExportFormChange}
                     aria-label="CSV format"
                   />
-                  <span className="t1-export-radio-icon">📊</span>
+                  <span className="t1-export-radio-icon" aria-hidden="true">
+                    <FileSpreadsheet size={20} />
+                  </span>
                   <span>
                     <strong>CSV</strong>
                     <small>.csv – Spreadsheet</small>
@@ -1272,7 +1272,9 @@ export default function Transactions1() {
                     onChange={handleExportFormChange}
                     aria-label="PDF format"
                   />
-                  <span className="t1-export-radio-icon">📄</span>
+                  <span className="t1-export-radio-icon" aria-hidden="true">
+                    <FileText size={20} />
+                  </span>
                   <span>
                     <strong>PDF</strong>
                     <small>.pdf – Print & Share</small>

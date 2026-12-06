@@ -1,6 +1,8 @@
 // Ye single Goal Detail page hai (/goals/:id) — isme milestones, What-If simulator, live FX REST API recommendations, deposit form aur delete confirm milta hai
 import React, { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useParams, Link, useNavigate } from 'react-router-dom'
+import { AlertCircle, AlertTriangle, Check, CheckCircle2, Target } from 'lucide-react'
+import { GoalIcon } from '../../components/ui/category-icon'
 import { useGoals4 } from '../hooks/useGoals4'
 import { withGoalsProvider } from '../components/withGoalsProvider4'
 import { useInvestment4 } from '../hooks/useInvestment4'
@@ -87,21 +89,21 @@ function GoalDetailsPage4Base() {
     const weeklyRate = Math.ceil(simRate / 4)
 
     let paceStatus = 'ontrack'
-    let paceMessage = '⚡ On track! At this pace you will meet your target smoothly.'
+    let paceMessage = 'On track. At this pace you will meet your target smoothly.'
 
     if (isCompleted) {
       paceStatus = 'completed'
-      paceMessage = '🎉 Goal is already completed!'
+      paceMessage = 'Goal is already completed.'
     } else if (goal?.deadline) {
       const deadlineDate = new Date(goal.deadline)
       if (!isNaN(deadlineDate.getTime())) {
         const diffMonths = (deadlineDate.getFullYear() - projectedDate.getFullYear()) * 12 + (deadlineDate.getMonth() - projectedDate.getMonth())
         if (diffMonths > 0) {
           paceStatus = 'ahead'
-          paceMessage = `🚀 Fantastic! At this pace you will hit your goal ${diffMonths} month${diffMonths > 1 ? 's' : ''} ahead of deadline!`
+          paceMessage = `Ahead of schedule: you will hit your goal ${diffMonths} month${diffMonths > 1 ? 's' : ''} before your deadline.`
         } else if (diffMonths < 0) {
           paceStatus = 'behind'
-          paceMessage = `⚠️ At this pace you will finish ${Math.abs(diffMonths)} month${Math.abs(diffMonths) > 1 ? 's' : ''} after your deadline. Try saving a bit more per month.`
+          paceMessage = `Behind schedule: you will finish ${Math.abs(diffMonths)} month${Math.abs(diffMonths) > 1 ? 's' : ''} after your deadline.`
         }
       }
     } else if (goal?.timeframeValue) {
@@ -109,10 +111,10 @@ function GoalDetailsPage4Base() {
       const diffMonths = origMonths - monthsNeeded
       if (diffMonths > 0) {
         paceStatus = 'ahead'
-        paceMessage = `🚀 Fantastic! At this pace you will finish ${diffMonths} month${diffMonths > 1 ? 's' : ''} ahead of your timeline!`
+        paceMessage = `Ahead of schedule: you will finish ${diffMonths} month${diffMonths > 1 ? 's' : ''} ahead of your timeline.`
       } else if (diffMonths < 0) {
         paceStatus = 'behind'
-        paceMessage = `⚠️ At this pace you will need ${Math.abs(diffMonths)} extra month${Math.abs(diffMonths) > 1 ? 's' : ''} beyond your timeline.`
+        paceMessage = `Behind schedule: you will need ${Math.abs(diffMonths)} extra month${Math.abs(diffMonths) > 1 ? 's' : ''} beyond your timeline.`
       }
     }
 
@@ -154,9 +156,11 @@ function GoalDetailsPage4Base() {
   if (!goal) {
     return (
       <main className="goals-container" style={{ paddingTop: '60px', textAlign: 'center' }}>
-        <div style={{ fontSize: '48px', marginBottom: '16px' }}>🎯</div>
+        <div style={{ marginBottom: '16px', color: 'var(--gd-teal)' }} aria-hidden="true">
+          <Target size={44} />
+        </div>
         <h2 style={{ marginBottom: '8px' }}>Goal Not Found</h2>
-        <p style={{ color: '#8899bb', marginBottom: '24px' }}>This goal may have been removed or does not exist.</p>
+        <p style={{ color: 'var(--gd-muted)', marginBottom: '24px' }}>This goal may have been removed or does not exist.</p>
         <Link to="/goals" className="m4-btn m4-btn-primary" style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}>
           <span>←</span> Back to Goals
         </Link>
@@ -165,6 +169,9 @@ function GoalDetailsPage4Base() {
   }
 
   const timeDisplay = goal.timeframeValue ? `In ${goal.timeframeValue} ${goal.timeframeUnit}` : (goal.deadline || 'No timeframe')
+  const GoalAlertIcon = goalAlert
+    ? (goalAlert.type === 'celebration' ? CheckCircle2 : goalAlert.type === 'overdue' ? AlertCircle : AlertTriangle)
+    : null
 
   return (
     <main className="goals-container">
@@ -174,36 +181,40 @@ function GoalDetailsPage4Base() {
           {goalAlert && (
             <div className={`goal-alert ${goalAlert.type}`} style={{ marginBottom: '20px' }} role="status">
               <div className="alert-body">
-                <span className="alert-icon" aria-hidden="true">{goalAlert.icon}</span>
+                <span className="alert-icon" aria-hidden="true">
+                  <GoalAlertIcon size={17} />
+                </span>
                 <div><strong>{goalAlert.title}: </strong><span>{goalAlert.message}</span></div>
               </div>
             </div>
           )}
 
           <header className="goal-detail-header">
-            <span className="goal-icon" style={{ fontSize: '36px' }} aria-hidden="true">{goal.icon}</span>
+            <span className="goal-icon" style={{ display: 'inline-grid', placeItems: 'center', width: '52px', height: '52px' }} aria-hidden="true">
+              <GoalIcon icon={goal.icon} size={26} />
+            </span>
             <h1 className="goal-detail-title">{goal.title}</h1>
           </header>
 
           <div className="goal-stat-group">
             <div className="goal-stat-box"><div className="stat-label">Current Balance</div><div className="stat-value highlight">{formatMoney(goal.current)}</div></div>
             <div className="goal-stat-box"><div className="stat-label">Target Goal</div><div className="stat-value">{formatMoney(goal.target)}</div></div>
-            <div className="goal-stat-box"><div className="stat-label">Remaining to Save</div><div className="stat-value" style={{ color: '#f87171' }}>{formatMoney(remaining)}</div></div>
+            <div className="goal-stat-box"><div className="stat-label">Remaining to Save</div><div className="stat-value" style={{ color: 'var(--gd-coral)' }}>{formatMoney(remaining)}</div></div>
             <div className="goal-stat-box"><div className="stat-label">Time Horizon</div><div className="stat-value" style={{ fontSize: '18px' }}>{timeDisplay}</div></div>
           </div>
 
           <div style={{ marginBottom: '10px', display: 'flex', justifyContent: 'space-between' }}>
-            <span style={{ color: '#8899bb' }}>Progress</span>
+            <span style={{ color: 'var(--gd-muted)' }}>Progress</span>
             <span style={{ fontWeight: '600' }}>{percent.toFixed(1)}%</span>
           </div>
-          <div className="goal-progress-bar-bg" style={{ height: '16px', borderRadius: '8px' }} role="progressbar" aria-valuenow={Math.round(percent)} aria-valuemin={0} aria-valuemax={100}>
-            <div className="goal-progress-bar-fill" style={{ width: `${percent}%`, background: isCompleted ? '#3b82f6' : '#34d399' }}></div>
+          <div className="goal-progress-bar-bg" style={{ height: '14px', borderRadius: '999px' }} role="progressbar" aria-valuenow={Math.round(percent)} aria-valuemin={0} aria-valuemax={100}>
+            <div className="goal-progress-bar-fill" style={{ width: `${percent}%` }}></div>
           </div>
 
           <div className="milestones-stepper">
             {milestones.map((m, idx) => (
               <div key={m.label} className={`milestone-step ${m.achieved ? 'active' : ''}`}>
-                <div className="milestone-badge">{m.achieved ? '✓' : idx + 1}</div>
+                <div className="milestone-badge">{m.achieved ? <Check size={12} aria-hidden="true" /> : idx + 1}</div>
                 <div className="milestone-label">{m.label}</div>
                 <div className="milestone-amt">{formatMoney(m.amount)}</div>
               </div>
@@ -297,7 +308,7 @@ function GoalDetailsPage4Base() {
           <div className="action-card">
             <h3 style={{ marginBottom: '16px' }}>Recent Deposits ({goal.history?.length || 0})</h3>
             {(!goal.history || goal.history.length === 0) ? (
-              <div style={{ color: '#8899bb', fontSize: '14px' }}>No deposit history yet.</div>
+              <div style={{ color: 'var(--gd-muted)', fontSize: '14px' }}>No deposit history yet.</div>
             ) : (
               <div className="history-list">
                 {goal.history.slice(0, 6).map((entry, idx) => (
@@ -316,7 +327,7 @@ function GoalDetailsPage4Base() {
           <div style={{ marginTop: 'auto', textAlign: 'right', paddingTop: '16px' }}>
             {isConfirmingDelete ? (
               <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', alignItems: 'flex-end' }}>
-                <span style={{ fontSize: '12px', color: '#f87171' }}>Permanently delete this goal?</span>
+                <span style={{ fontSize: '12px', color: 'var(--gd-coral)' }}>Permanently delete this goal?</span>
                 <div style={{ display: 'flex', gap: '8px' }}>
                   <Button4 variant="danger" onClick={handleConfirmDelete}>Yes, Delete</Button4>
                   <Button4 variant="secondary" onClick={() => setIsConfirmingDelete(false)}>Cancel</Button4>

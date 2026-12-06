@@ -1,5 +1,6 @@
-// LoginModal1.jsx – Frontend-only login/onboarding modal
 import { useState } from 'react'
+import { AlertTriangle, CheckCircle2, Lock, Mail, User } from 'lucide-react'
+import FiscalFlowLogo from '../../components/ui/fiscalflow-logo'
 import '../styles/theme1.css'
 
 export default function LoginModal1({ onLogin }) {
@@ -11,9 +12,9 @@ export default function LoginModal1({ onLogin }) {
 
   function handleSubmit(e) {
     e.preventDefault()
-    if (!name.trim()) { setError('Please enter your name'); return }
-    if (!email.includes('@')) { setError('Enter a valid email address'); return }
-    if (password.length < 6) { setError('Password must be at least 6 characters'); return }
+    if (!name.trim()) { setError('Please enter your name.'); return }
+    if (!email.includes('@')) { setError('Please enter a valid email address.'); return }
+    if (password.length < 6) { setError('Password must be at least 6 characters.'); return }
     setError('')
     setStep('welcome')
     setTimeout(() => onLogin({ name: name.trim(), email }), 1200)
@@ -21,42 +22,43 @@ export default function LoginModal1({ onLogin }) {
 
   return (
     <div className="m1-modal-overlay" id="m1-login-modal-overlay">
-      <div className="m1-modal" role="dialog" aria-modal="true" aria-label="Login to FiscalFlow AI">
-
-        {/* Decorative orbs */}
+      <div className="m1-modal" role="dialog" aria-modal="true" aria-label="Sign in to FiscalFlow AI">
         <div className="m1-modal__orb m1-modal__orb--1" />
         <div className="m1-modal__orb m1-modal__orb--2" />
 
         {step === 'welcome' ? (
           <div className="m1-modal__welcome">
-            <div className="m1-modal__welcome-icon">🎉</div>
+            <div className="m1-modal__welcome-icon" aria-hidden="true">
+              <CheckCircle2 size={40} color="var(--gd-teal)" />
+            </div>
             <h2 className="m1-modal__welcome-title">Welcome, {name}!</h2>
             <p className="m1-modal__welcome-sub">Taking you to your dashboard…</p>
           </div>
         ) : (
           <>
-            {/* Header */}
             <div className="m1-modal__header">
               <div className="m1-modal__logo">
-                <span className="m1-modal__logo-icon">💸</span>
+                <FiscalFlowLogo size={32} />
                 <span className="m1-modal__logo-text">FiscalFlow AI</span>
               </div>
               <h1 className="m1-modal__title">Sign in to your account</h1>
               <p className="m1-modal__subtitle">Track smarter. Grow faster.</p>
             </div>
 
-            {/* Form */}
             <form className="m1-modal__form" onSubmit={handleSubmit} noValidate>
               {error && (
-                <div className="m1-modal__error" role="alert">
-                  ⚠️ {error}
+                <div className="m1-modal__error" role="alert" style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                  <AlertTriangle size={15} aria-hidden="true" />
+                  <span>{error}</span>
                 </div>
               )}
 
               <div className="m1-modal__field">
                 <label htmlFor="m1-login-name" className="m1-modal__label">Full Name</label>
                 <div className="m1-modal__input-wrap">
-                  <span className="m1-modal__input-icon">👤</span>
+                  <span className="m1-modal__input-icon" aria-hidden="true">
+                    <User size={15} />
+                  </span>
                   <input
                     id="m1-login-name"
                     type="text"
@@ -73,7 +75,9 @@ export default function LoginModal1({ onLogin }) {
               <div className="m1-modal__field">
                 <label htmlFor="m1-login-email" className="m1-modal__label">Email Address</label>
                 <div className="m1-modal__input-wrap">
-                  <span className="m1-modal__input-icon">✉️</span>
+                  <span className="m1-modal__input-icon" aria-hidden="true">
+                    <Mail size={15} />
+                  </span>
                   <input
                     id="m1-login-email"
                     type="email"
@@ -89,7 +93,9 @@ export default function LoginModal1({ onLogin }) {
               <div className="m1-modal__field">
                 <label htmlFor="m1-login-password" className="m1-modal__label">Password</label>
                 <div className="m1-modal__input-wrap">
-                  <span className="m1-modal__input-icon">🔒</span>
+                  <span className="m1-modal__input-icon" aria-hidden="true">
+                    <Lock size={15} />
+                  </span>
                   <input
                     id="m1-login-password"
                     type="password"
@@ -109,7 +115,7 @@ export default function LoginModal1({ onLogin }) {
             </form>
 
             <p className="m1-modal__footer">
-              Demo app · No real data stored externally
+              Local workspace · All data stays in your browser
             </p>
           </>
         )}

@@ -1,4 +1,6 @@
 
+import { X } from 'lucide-react'
+
 export default function DeleteConfirmModal2({
   subscriptionToDelete,
   onClose,
@@ -26,7 +28,7 @@ export default function DeleteConfirmModal2({
             aria-label="Close modal"
             onClick={onClose}
           >
-            ✕
+            <X size={16} aria-hidden="true" />
           </button>
         </div>
 

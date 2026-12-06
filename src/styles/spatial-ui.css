@@ -1,0 +1,705 @@
+/* ============================================================================
+   spatial-ui.css – Unified GlassyDashboard Design System Across All Modules
+   ============================================================================
+   Refines every card, modal, drawer, button, badge, filter, input, and alert
+   across Member 1, Member 2, Member 3, and Member 4 in both Dark & Light modes.
+   ============================================================================ */
+
+/* ── Global Scrollbars, GPU Isolation & Native Select Options ───────────── */
+.t1-item,
+.m2-sub-card,
+.m3-group-card,
+.goal-card,
+.d1-txn-row {
+  contain: layout style;
+}
+
+.d1-card,
+.d1-panel,
+.d1-section,
+.t1-card,
+.t1-controls,
+.t1-item,
+.m2-stat-card,
+.m2-sub-card,
+.m3-section,
+.m3-group-card,
+.goal-card {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+.ff-spatial-stage,
+.t1-modal,
+.t1-drawer,
+.m2-modal,
+.modal-content {
+  scrollbar-width: thin;
+  scrollbar-color: var(--gd-line) transparent;
+}
+
+select option {
+  background-color: var(--gd-surface);
+  color: var(--gd-ink);
+}
+
+/* ── Shared Frosted Glass Card Surface (Dark & Light) ───────────────────── */
+.d1-card,
+.d1-panel,
+.d1-section,
+.d1-empty,
+.d1-split-strip,
+.t1-card,
+.t1-controls,
+.t1-item,
+.t1-empty,
+.m1-form-card,
+.m1-txn-list-panel,
+.m1-card,
+.m2-stat-card,
+.m2-filters-bar,
+.m2-sub-card,
+.m2-insights-panel,
+.m2-insight-card,
+.m2-profile-card,
+.m2-summary-card,
+.m2-empty-card,
+.m2-empty-search,
+.m2-renewals-card,
+.m3-section,
+[data-theme="light"] .m3-section,
+.m3-group-card,
+[data-theme="light"] .m3-group-card,
+.m3-balance-card,
+[data-theme="light"] .m3-balance-card,
+.m3-expense-item,
+[data-theme="light"] .m3-expense-item,
+.m3-me-card,
+.m3-settlement-card,
+.summary-card,
+.goal-card,
+.goal-details-main,
+.action-card,
+.investment-section,
+.simulator-card,
+.empty-state {
+  border: 1px solid var(--gd-rim) !important;
+  border-radius: 20px !important;
+  background:
+    linear-gradient(144deg, var(--gd-card-light), transparent 66%),
+    var(--gd-card) !important;
+  box-shadow:
+    inset 0 1px 1px var(--gd-edge-light),
+    inset -1px -1px 1px var(--gd-edge-shade),
+    0 6px 18px rgb(var(--gd-dark-shadow) / 9%) !important;
+  color: var(--gd-ink);
+}
+
+.d1-card:hover,
+.t1-card:hover,
+.t1-item:hover,
+.m2-stat-card:hover,
+.m2-sub-card:hover,
+.m2-insight-card:hover,
+.m3-group-card:hover,
+[data-theme="light"] .m3-group-card:hover,
+.goal-card:hover,
+.inv-card:hover,
+.preview-card:hover {
+  background:
+    linear-gradient(144deg, var(--gd-card-light), transparent 66%),
+    var(--gd-raised) !important;
+  border-color: var(--gd-rim) !important;
+  box-shadow:
+    inset 0 1px 1px var(--gd-edge-light),
+    inset -1px -1px 1px var(--gd-edge-shade),
+    0 10px 24px rgb(var(--gd-dark-shadow) / 14%) !important;
+}
+
+/* ── Signature Deep-Teal Hero Cards ─────────────────────────────────────── */
+.d1-card--balance-pos,
+.t1-card--positive,
+.m2-stat-card:first-child,
+.m3-me-card--get,
+.goals-summary .summary-card:first-child {
+  --gd-muted: #e4f5ef;
+  color: #ffffff !important;
+  border-color: rgb(196 248 231 / 55%) !important;
+  background:
+    radial-gradient(ellipse at 5% -20%, #3a9381, transparent 68%),
+    linear-gradient(145deg, #1e7461, #08443a) !important;
+  box-shadow:
+    inset 0 1px 2px rgb(214 252 240 / 45%),
+    0 6px 16px rgb(19 78 64 / 20%) !important;
+}
+
+.d1-card--balance-pos *,
+.t1-card--positive *,
+.m2-stat-card:first-child *,
+.m3-me-card--get *,
+.goals-summary .summary-card:first-child * {
+  color: #ffffff !important;
+}
+
+.m3-me-card--owed {
+  background:
+    linear-gradient(144deg, color-mix(in srgb, var(--gd-coral) 16%, transparent), transparent 68%),
+    var(--gd-card) !important;
+  border-color: color-mix(in srgb, var(--gd-coral) 38%, var(--gd-rim)) !important;
+}
+
+/* ── Inner Nested Wells, Stat Boxes & Radio Cards ───────────────────────── */
+.goal-stat-box,
+.history-item,
+.inv-card,
+.preview-card,
+.milestone-step,
+.simulator-slider-box,
+.sim-stat,
+.alert-filters-bar,
+.currency-switcher,
+.api-empty-card,
+.m2-profile-field,
+.m2-profile-stat-box,
+.m2-upcoming-item,
+.m2-renewal-row,
+.m2-insight-item,
+.t1-drawer__details,
+.t1-drawer__big-icon,
+.t1-export-radio-label,
+.m3-balance-avatar,
+.m3-expense-badge-icon {
+  background: var(--gd-inner) !important;
+  border: 1px solid var(--gd-line) !important;
+  border-radius: 14px !important;
+  color: var(--gd-ink);
+}
+
+.t1-export-radio-label:hover {
+  background: var(--gd-raised) !important;
+  border-color: var(--gd-rim) !important;
+}
+
+.t1-export-radio-label.selected {
+  background: var(--gd-pick) !important;
+  color: var(--gd-pick-ink) !important;
+  border-color: var(--gd-rim) !important;
+  box-shadow: inset 0 1px 0 white, 0 3px 10px rgb(var(--gd-dark-shadow) / 14%) !important;
+}
+
+.t1-export-radio-label.selected * {
+  color: var(--gd-pick-ink) !important;
+}
+
+.t1-export-fieldset {
+  border-color: var(--gd-line) !important;
+  border-radius: 14px !important;
+}
+
+.t1-export-legend {
+  color: var(--gd-muted) !important;
+}
+
+/* ── Typography Harmonization Across All Modules ────────────────────────── */
+.d1-header__name,
+.t1-title,
+.t1-header__title,
+.m2-header__title,
+.m2-profile-header__title,
+.m3-header h1,
+.goals-header h1,
+.goal-detail-title {
+  color: var(--gd-ink) !important;
+  font-weight: 780 !important;
+  letter-spacing: -0.045em !important;
+}
+
+.d1-header__greeting,
+.d1-header__sub,
+.d1-header__date,
+.t1-subtitle,
+.t1-header__sub,
+.m2-header__subtitle,
+.m2-profile-header__subtitle,
+.m2-insights-subtitle,
+.m2-stat-card__label,
+.m2-stat-card__sub,
+.m2-profile-stat-label,
+.m2-profile-stat-sub,
+.m2-form-label,
+.m3-header p,
+.goals-container p,
+.summary-title,
+.stat-label,
+.history-date,
+.goal-progress-text,
+.goal-deadline,
+.fx-rate-caption,
+.sim-stat-lbl,
+.slider-label-row,
+.m4-field-helper,
+.milestone-label,
+.milestone-amt,
+.preview-title,
+.inv-detail,
+.t1-drawer__detail-row dt,
+.t1-field label {
+  color: var(--gd-muted) !important;
+}
+
+.goals-container,
+.goal-title,
+.stat-value,
+.history-note,
+.simulator-header h3,
+.sim-stat-val,
+.m4-form-label,
+.form-group label,
+.d1-section__title,
+.d1-panel__title,
+.m3-section h2,
+.m2-section-title,
+.m2-modal__title,
+.t1-modal__header h2,
+.t1-drawer__title,
+.t1-drawer__detail-row dd,
+.t1-item__title,
+.inv-detail span:last-child {
+  color: var(--gd-ink) !important;
+}
+
+.summary-value,
+.slider-amt,
+.sim-stat-val.highlight,
+.inv-card-title,
+.preview-value,
+.d1-view-all,
+.d1-panel__link,
+.back-link,
+.m3-back-btn,
+.m3-group-card__total,
+.m2-summary-link,
+.m2-summary-value,
+.m2-stat-card__value--highlight,
+.m2-profile-stat-num--highlight,
+.alert-reset-btn {
+  color: var(--gd-teal) !important;
+}
+
+/* ── Primary Pill Buttons ───────────────────────────────────────────────── */
+.d1-empty__btn,
+.t1-btn-add,
+.t1-add-btn,
+.t1-btn-submit,
+.t1-btn-save,
+.t1-btn-download,
+.m1-form__submit,
+.m1-modal__submit,
+.m2-btn-add,
+.m2-empty-card__btn,
+.m2-btn-primary,
+.m2-btn-analyze,
+.m2-btn-reset-search,
+.m2-btn-modal--submit,
+.m2-profile-btn--save,
+.m3-btn-add,
+.btn-add-member,
+.btn-primary,
+.m4-btn-primary {
+  border-radius: 999px !important;
+  background: var(--gd-primary) !important;
+  color: var(--gd-primary-ink) !important;
+  border: 1px solid transparent !important;
+  box-shadow: 0 4px 14px rgb(var(--gd-dark-shadow) / 16%) !important;
+  font-weight: 780 !important;
+}
+
+.d1-empty__btn:hover,
+.t1-btn-add:hover,
+.t1-add-btn:hover,
+.t1-btn-submit:hover,
+.t1-btn-save:hover,
+.t1-btn-download:hover:not(:disabled),
+.m1-form__submit:hover,
+.m1-modal__submit:hover,
+.m2-btn-add:hover,
+.m2-empty-card__btn:hover,
+.m2-btn-primary:hover,
+.m2-btn-analyze:hover,
+.m2-btn-reset-search:hover,
+.m2-btn-modal--submit:hover,
+.m2-profile-btn--save:hover,
+.m3-btn-add:hover,
+.btn-add-member:hover,
+.btn-primary:hover:not(:disabled),
+.m4-btn-primary:hover:not(:disabled) {
+  filter: brightness(1.12);
+  transform: translateY(-1px);
+}
+
+/* ── Secondary & Outline Pill Buttons ───────────────────────────────────── */
+.t1-btn-export,
+.t1-btn-cancel,
+.t1-btn-clear-filters,
+.m2-btn-secondary,
+.m2-btn-reset-filters,
+.m2-btn-modal--cancel,
+.m2-profile-btn--cancel,
+.m2-btn-edit-profile,
+.m2-btn-go-subs,
+.btn-secondary,
+.m4-btn-secondary,
+.m4-btn-outline,
+.m4-btn-preset,
+.btn-preset,
+.m3-chip-btn,
+[data-theme="light"] .m3-chip-btn,
+.m3-change-name,
+.demo-toggle-btn {
+  border-radius: 999px !important;
+  background: var(--gd-raised) !important;
+  color: var(--gd-ink) !important;
+  border: 1px solid var(--gd-rim) !important;
+  box-shadow: inset 0 1px 0 var(--gd-gloss) !important;
+}
+
+.t1-btn-export:hover,
+.t1-btn-cancel:hover,
+.t1-btn-clear-filters:hover,
+.m2-btn-secondary:hover,
+.m2-btn-reset-filters:hover,
+.m2-btn-modal--cancel:hover,
+.m2-profile-btn--cancel:hover,
+.m2-btn-edit-profile:hover,
+.m2-btn-go-subs:hover,
+.btn-secondary:hover,
+.m4-btn-secondary:hover:not(:disabled),
+.m4-btn-outline:hover:not(:disabled),
+.m4-btn-preset:hover:not(:disabled),
+.btn-preset:hover:not(:disabled),
+.m3-chip-btn:hover,
+[data-theme="light"] .m3-chip-btn:hover,
+.m3-change-name:hover,
+.demo-toggle-btn:hover {
+  background: var(--gd-surface) !important;
+  border-color: var(--gd-teal) !important;
+  color: var(--gd-teal) !important;
+}
+
+/* ── Action Icon & Delete Buttons ───────────────────────────────────────── */
+.t1-btn-edit,
+.m2-btn-action--edit {
+  border-radius: 999px !important;
+  background: color-mix(in srgb, var(--gd-teal) 14%, var(--gd-inner)) !important;
+  color: var(--gd-teal) !important;
+  border: 1px solid color-mix(in srgb, var(--gd-teal) 28%, transparent) !important;
+}
+
+.t1-btn-edit:hover,
+.m2-btn-action--edit:hover {
+  background: var(--gd-teal) !important;
+  color: #ffffff !important;
+}
+
+.t1-btn-delete,
+.m2-btn-action--delete,
+.m3-btn-delete {
+  border-radius: 999px !important;
+  background: color-mix(in srgb, var(--gd-coral) 14%, var(--gd-inner)) !important;
+  color: var(--gd-coral) !important;
+  border: 1px solid color-mix(in srgb, var(--gd-coral) 28%, transparent) !important;
+}
+
+.t1-btn-delete:hover,
+.m2-btn-action--delete:hover,
+.m3-btn-delete:hover,
+.btn-danger,
+.m4-btn-danger,
+.m2-btn-modal--delete {
+  border-radius: 999px !important;
+  background: var(--gd-coral) !important;
+  color: #ffffff !important;
+  border-color: transparent !important;
+}
+
+/* ── Modal Close Circular Glass Buttons ─────────────────────────────────── */
+.t1-modal__close,
+.t1-drawer__close,
+.m2-modal__close,
+.alert-dismiss {
+  border-radius: 999px !important;
+  background: var(--gd-inner) !important;
+  border: 1px solid var(--gd-line) !important;
+  color: var(--gd-ink) !important;
+}
+
+.t1-modal__close:hover,
+.t1-drawer__close:hover,
+.m2-modal__close:hover {
+  background: color-mix(in srgb, var(--gd-coral) 18%, var(--gd-inner)) !important;
+  color: var(--gd-coral) !important;
+  border-color: color-mix(in srgb, var(--gd-coral) 35%, transparent) !important;
+}
+
+/* ── Tabs, Segmented Pills, Filter Bars & Type Toggles ──────────────────── */
+.m3-tabs {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 999px;
+  border: 1px solid var(--gd-rim) !important;
+  background: var(--gd-inner) !important;
+  box-shadow: inset 0 1px 0 var(--gd-gloss);
+  margin-bottom: 18px;
+}
+
+.m3-tab {
+  border: 0 !important;
+  border-radius: 999px !important;
+  padding: 8px 18px !important;
+  color: var(--gd-muted) !important;
+  font-weight: 740 !important;
+}
+
+.m3-tab--active {
+  background: var(--gd-pick) !important;
+  color: var(--gd-pick-ink) !important;
+  box-shadow: inset 0 1px 0 white, 0 2px 7px rgb(var(--gd-dark-shadow) / 14%) !important;
+}
+
+.t1-filter-btn,
+.filter-pill,
+.currency-pill {
+  border-radius: 999px !important;
+}
+
+.t1-filter-btn--all.active,
+.filter-pill.active,
+.currency-pill.active,
+.m1-form__cat-btn--active,
+.m3-checkbox-label.selected {
+  background: var(--gd-primary) !important;
+  color: var(--gd-primary-ink) !important;
+  border-color: transparent !important;
+}
+
+.t1-filter-btn--income.active,
+.t1-type-btn--income {
+  background: color-mix(in srgb, var(--gd-teal) 18%, var(--gd-inner)) !important;
+  color: var(--gd-teal) !important;
+  border-color: color-mix(in srgb, var(--gd-teal) 45%, transparent) !important;
+}
+
+.t1-filter-btn--expense.active,
+.t1-type-btn--expense {
+  background: color-mix(in srgb, var(--gd-coral) 18%, var(--gd-inner)) !important;
+  color: var(--gd-coral) !important;
+  border-color: color-mix(in srgb, var(--gd-coral) 45%, transparent) !important;
+}
+
+/* ── Progress Bars & Sliders ────────────────────────────────────────────── */
+.d1-cat-bar-track,
+.d1-cat-item__track,
+.goal-progress-bar-bg {
+  background: var(--gd-track) !important;
+  border-radius: 999px !important;
+}
+
+.d1-cat-bar-fill,
+.d1-cat-item__fill,
+.goal-progress-bar-fill {
+  background: linear-gradient(90deg, var(--gd-teal), var(--gd-ochre)) !important;
+  border-radius: 999px !important;
+}
+
+.sim-slider {
+  accent-color: var(--gd-teal) !important;
+}
+
+/* ── Form Inputs, Selects & Textareas ───────────────────────────────────── */
+.t1-search-input,
+.t1-sort-select,
+.t1-filter-select,
+.t1-form-input,
+.t1-field input,
+.t1-field select,
+.t1-field textarea,
+.m2-search-input,
+.m2-filter-select,
+.m2-form-input,
+.m2-form-select,
+.m3-form input,
+[data-theme="light"] .m3-form input,
+.m3-form select,
+[data-theme="light"] .m3-form select,
+.member-row input,
+.add-funds-input,
+.form-group input,
+.form-group select,
+.m4-form-input,
+.m4-form-select,
+.m1-modal__input {
+  background: var(--gd-inner) !important;
+  border: 1px solid var(--gd-line) !important;
+  border-radius: 12px !important;
+  color: var(--gd-ink) !important;
+}
+
+.t1-search-input:focus,
+.t1-sort-select:focus,
+.t1-filter-select:focus,
+.t1-form-input:focus,
+.t1-field input:focus,
+.t1-field select:focus,
+.t1-field textarea:focus,
+.m2-search-input:focus,
+.m2-filter-select:focus,
+.m2-form-input:focus,
+.m2-form-select:focus,
+.m3-form input:focus,
+[data-theme="light"] .m3-form input:focus,
+.m3-form select:focus,
+[data-theme="light"] .m3-form select:focus,
+.member-row input:focus,
+.add-funds-input:focus,
+.form-group input:focus,
+.form-group select:focus,
+.m4-form-input:focus,
+.m4-form-select:focus,
+.m1-modal__input:focus {
+  border-color: var(--gd-focus) !important;
+  box-shadow: 0 0 0 3px rgb(var(--gd-dark-shadow) / 14%) !important;
+  background: var(--gd-raised) !important;
+}
+
+/* ── Badges, Avatars, & Status Pills ────────────────────────────────────── */
+.ai-tag,
+.m3-badge-pill,
+.m3-group-avatar,
+.m3-onboard-icon-badge,
+.m2-empty-card__icon-wrapper,
+.m2-category-badge,
+.m2-renewal-badge--scheduled,
+.m2-renewal-alert--scheduled,
+.goal-icon {
+  background: var(--gd-inner) !important;
+  color: var(--gd-ink) !important;
+  border: 1px solid var(--gd-rim) !important;
+}
+
+.m2-profile-avatar {
+  background:
+    radial-gradient(ellipse at 5% -20%, #3a9381, transparent 68%),
+    linear-gradient(145deg, #1e7461, #08443a) !important;
+  color: #ffffff !important;
+  border: 1px solid rgb(196 248 231 / 50%) !important;
+}
+
+.m3-badge-pill--green,
+.milestone-step.active .milestone-badge,
+.sim-insight-banner.ahead,
+.goal-alert.celebration,
+.inv-badge.low,
+.m2-status-pill--active,
+.m3-party-badge--creditor,
+.m3-bal-tag--positive {
+  background: color-mix(in srgb, var(--gd-teal) 16%, var(--gd-inner)) !important;
+  color: var(--gd-teal) !important;
+  border-color: color-mix(in srgb, var(--gd-teal) 40%, transparent) !important;
+}
+
+.goal-alert.urgent,
+.inv-badge.medium,
+.m2-renewal-alert--upcoming,
+.m2-renewal-badge--upcoming {
+  background: color-mix(in srgb, var(--gd-ochre) 16%, var(--gd-inner)) !important;
+  color: var(--gd-ochre) !important;
+  border-color: color-mix(in srgb, var(--gd-ochre) 40%, transparent) !important;
+}
+
+.goal-alert.overdue,
+.inv-badge.high,
+.m2-status-pill--cancelled,
+.m2-renewal-alert--urgent,
+.m2-renewal-alert--overdue,
+.m2-renewal-badge--urgent,
+.m2-renewal-badge--overdue,
+.m3-party-badge--debtor,
+.m3-bal-tag--negative,
+.api-error-card,
+.demo-toggle-btn.active {
+  background: color-mix(in srgb, var(--gd-coral) 16%, var(--gd-inner)) !important;
+  color: var(--gd-coral) !important;
+  border-color: color-mix(in srgb, var(--gd-coral) 40%, transparent) !important;
+}
+
+.milestone-step.active {
+  border-color: var(--gd-teal) !important;
+}
+
+.sim-insight-banner.ontrack,
+.sim-insight-banner.completed,
+.m3-onboarding-hint,
+[data-theme="light"] .m3-onboarding-hint {
+  background: var(--gd-inner) !important;
+  border: 1px solid var(--gd-rim) !important;
+  color: var(--gd-ink) !important;
+}
+
+/* ── Modals, Drawers & Overlays ─────────────────────────────────────────── */
+.m1-modal-overlay,
+.t1-overlay,
+.t1-modal-overlay,
+.t1-drawer-overlay,
+.m2-modal-overlay,
+.modal-overlay {
+  background: rgb(25 17 13 / 52%) !important;
+  backdrop-filter: blur(8px) !important;
+  -webkit-backdrop-filter: blur(8px) !important;
+}
+
+.m1-modal,
+.t1-modal,
+.t1-export-modal,
+.t1-drawer,
+.m2-modal,
+.modal-content {
+  background: var(--gd-surface) !important;
+  border: 1px solid var(--gd-rim) !important;
+  border-radius: 26px !important;
+  box-shadow:
+    inset 1px 1px 1px var(--gd-edge-light),
+    inset -1px -1px 1px var(--gd-edge-shade),
+    0 20px 80px rgb(var(--gd-dark-shadow) / 44%) !important;
+  color: var(--gd-ink) !important;
+}
+
+.m1-modal__orb--1 {
+  background: color-mix(in srgb, var(--gd-teal) 32%, transparent) !important;
+}
+
+.m1-modal__orb--2 {
+  background: color-mix(in srgb, var(--gd-coral) 28%, transparent) !important;
+}
+
+/* ── Semantic Text & Spinners ───────────────────────────────────────────── */
+.stat-value.highlight,
+.history-amount,
+.m2-insight-card__value--highlight,
+.m2-insight-card__value--accent {
+  color: var(--gd-teal) !important;
+}
+
+.sim-insight-banner.behind,
+.m4-field-error,
+.m4-required-star,
+.api-error-title,
+.api-error-msg {
+  color: var(--gd-coral) !important;
+}
+
+.spinner {
+  border-color: var(--gd-line) !important;
+  border-top-color: var(--gd-teal) !important;
+}

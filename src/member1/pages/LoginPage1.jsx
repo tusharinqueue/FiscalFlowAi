@@ -1,6 +1,7 @@
 import { useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../../shared/hooks/useAuth'
+import SpatialBackdrop from '../../components/ui/spatial-backdrop'
 import LoginModal1 from '../components/LoginModal1'
 import '../styles/theme1.css'
 
@@ -9,7 +10,6 @@ export default function LoginPage1() {
   const navigate = useNavigate()
 
   useEffect(() => {
-    // If the user is already logged in, redirect them immediately to the dashboard
     if (user) {
       navigate('/dashboard', { replace: true })
     }
@@ -17,14 +17,13 @@ export default function LoginPage1() {
 
   function handleLogin(userData) {
     login(userData)
-    // The useEffect will automatically catch the user state change and redirect to /dashboard
   }
 
-  // Prevent flashing the login modal if we are about to redirect
   if (user) return null
 
   return (
-    <div style={{ width: '100vw', height: '100vh', background: 'var(--m1-bg-body)' }}>
+    <div style={{ width: '100vw', height: '100vh', position: 'relative' }}>
+      <SpatialBackdrop />
       <LoginModal1 onLogin={handleLogin} />
     </div>
   )
