@@ -19,6 +19,7 @@
 import React, { useMemo, useState, useEffect } from 'react'
 import { Check } from 'lucide-react'
 import { useSplitwise } from '../context/SplitwiseContext'
+import { applyExpenseToBalances } from '../utils/splitBalances'
 import '../styles/splitwise.css'
 
 const EMPTY_GROUPS = []
@@ -91,14 +92,7 @@ export default function MeTab({ groups: propGroups }) {
       group.members.forEach(m => { balances[m] = 0 })
 
       group.expenses.forEach(exp => {
-        if (!exp.splitAmong || exp.splitAmong.length === 0) return
-        const share = exp.amount / exp.splitAmong.length
-        exp.splitAmong.forEach(member => {
-          if (member !== exp.paidBy) {
-            balances[member] = (balances[member] ?? 0) - share
-            balances[exp.paidBy] = (balances[exp.paidBy] ?? 0) + share
-          }
-        })
+        applyExpenseToBalances(balances, exp)
       })
 
       const myGroupBalance = balances[myName] || 0

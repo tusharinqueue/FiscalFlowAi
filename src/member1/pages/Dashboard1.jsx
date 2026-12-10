@@ -10,6 +10,7 @@ import { Inbox, Moon, Receipt, Sun, Sunset } from 'lucide-react'
 import { useAuth } from '../../shared/hooks/useAuth'
 import { useTransactions } from '../../shared/hooks/useTransactions'
 import { CategoryIcon } from '../../components/ui/category-icon'
+import { applyExpenseToBalances } from '../../member3/utils/splitBalances'
 import '../styles/theme1.css'
 import '../styles/dash1.css'
 
@@ -286,13 +287,7 @@ export default function Dashboard1() {
             const bal = {}
             g.members.forEach(m => bal[m] = 0)
             g.expenses.forEach(exp => {
-              const share = exp.amount / exp.splitAmong.length
-              exp.splitAmong.forEach(m => {
-                if (m !== exp.paidBy) {
-                  bal[m] = (bal[m] || 0) - share
-                  bal[exp.paidBy] = (bal[exp.paidBy] || 0) + share
-                }
-              })
+              applyExpenseToBalances(bal, exp)
             })
             const myBal = bal[myName] || 0
             if (myBal > 0) myToGet += myBal

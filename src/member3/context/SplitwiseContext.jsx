@@ -92,7 +92,7 @@ export function SplitwiseProvider({ children }) {
     }))
   }, [setGroups])
 
-  // Action: Add an expense to a group
+  // Action: Add a standard or itemized bill expense to a group
   const addExpense = useCallback((groupId, expenseData) => {
     const newExpense = {
       id: Date.now(),
@@ -100,7 +100,10 @@ export function SplitwiseProvider({ children }) {
       amount: parseFloat(expenseData.amount),
       paidBy: expenseData.paidBy,
       splitAmong: expenseData.splitAmong,
-      date: new Date().toLocaleDateString('en-IN')
+      date: new Date().toLocaleDateString('en-IN'),
+      ...(expenseData.expenseType ? { expenseType: expenseData.expenseType } : {}),
+      ...(Array.isArray(expenseData.items) ? { items: expenseData.items } : {}),
+      ...(expenseData.memberShares ? { memberShares: expenseData.memberShares } : {}),
     }
 
     setGroups(prev => prev.map(group => {
