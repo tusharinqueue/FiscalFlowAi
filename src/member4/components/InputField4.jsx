@@ -1,10 +1,10 @@
-// Ye reusable InputField component hai jo text/number input, labels aur validation error messages show karta hai
-import React from 'react'
+// Memoized reusable InputField component supporting ref forwarding and validation feedback
+import React, { memo } from 'react'
 
-export default function InputField4({
+const InputField4 = memo(function InputField4({
   id, name, label, type = 'text', value, onChange, onBlur, error, touched,
   placeholder = '', helperText = '', required = false, min, max, step,
-  disabled = false, autoFocus = false, prefix = null
+  disabled = false, autoFocus = false, prefix = null, ref
 }) {
   const inputId = id || `field-${name}`
   const showError = Boolean(touched && error)
@@ -15,6 +15,7 @@ export default function InputField4({
       <div className={`m4-input-wrapper ${prefix ? 'has-prefix' : ''}`}>
         {prefix && <span className="m4-input-prefix">{prefix}</span>}
         <input
+          ref={ref}
           id={inputId} name={name} type={type} value={value} onChange={onChange} onBlur={onBlur}
           placeholder={placeholder} required={required} min={min} max={max} step={step}
           disabled={disabled} autoFocus={autoFocus} aria-invalid={showError}
@@ -26,4 +27,6 @@ export default function InputField4({
       {!showError && helperText && <div className="m4-field-helper">{helperText}</div>}
     </div>
   )
-}
+})
+
+export default InputField4

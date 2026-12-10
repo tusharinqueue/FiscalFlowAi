@@ -1,6 +1,7 @@
-// Ye file React Context API provide karti hai global goals state manage karne ke liye (add goal, update, delete aur deposit actions)
-import React, { createContext, useContext } from 'react'
+// Context Provider managing global Member 4 financial goals state with memoized actions
+import React, { useContext, useCallback, useMemo } from 'react'
 import { useLocalStorage4 } from '../hooks/useLocalStorage4'
+import { GoalsContext4 } from './goalsContextValue4'
 
 const getFutureDate = (days) => {
   const d = new Date()
@@ -14,8 +15,6 @@ const INITIAL_GOALS = [
   { id: 3, title: 'New Car Downpayment', icon: '🚗', current: 5000, target: 15000, timeframeValue: '3', timeframeUnit: 'years', deadline: getFutureDate(700), history: [] }
 ]
 
-export const GoalsContext4 = createContext(null)
-
 export function GoalsProvider4({ children }) {
   const existing = useContext(GoalsContext4)
   return existing ? <>{children}</> : <GoalsProvider4Internal>{children}</GoalsProvider4Internal>
@@ -24,11 +23,22 @@ export function GoalsProvider4({ children }) {
 function GoalsProvider4Internal({ children }) {
   const [goals, setGoals] = useLocalStorage4('m4-goals', INITIAL_GOALS)
 
-  const totalSaved = goals.reduce((acc, g) => acc + Number(g.current || 0), 0)
-  const totalTarget = goals.reduce((acc, g) => acc + Number(g.target || 0), 0)
-  const goalsCompleted = goals.filter(g => Number(g.current) >= Number(g.target)).length
+  const totalSaved = useMemo(
+    () => goals.reduce((acc, g) => acc + Number(g.current || 0), 0),
+    [goals]
+  )
 
-  const addGoal = (goalData) => {
+  const totalTarget = useMemo(
+    () => goals.reduce((acc, g) => acc + Number(g.target || 0), 0),
+    [goals]
+  )
+
+  const goalsCompleted = useMemo(
+    () => goals.filter((g) => Number(g.current) >= Number(g.target)).length,
+    [goals]
+  )
+
+  const addGoal = useCallback((goalData) => {
     const newGoal = {
       id: Date.now(),
       title: goalData.title.trim(),
@@ -40,47 +50,44 @@ function GoalsProvider4Internal({ children }) {
       deadline: goalData.deadline || '',
       history: []
     }
-    setGoals(prev => [...prev, newGoal])
+    setGoals((prev) => [...prev, newGoal])
     return newGoal
-  }
+  }, [setGoals])
 
-  const updateGoal = (id, updatedFields) => {
-    setGoals(prev => prev.map(g => (g.id === id ? { ...g, ...updatedFields } : g)))
-  }
+  const updateGoal = useCallback((id, updatedFields) => {
+    setGoals((prev) => prev.map((g) => (g.id === id ? { ...g, ...updatedFields } : g)))
+  }, [setGoals])
 
-  const deleteGoal = (id) => {
-    setGoals(prev => prev.filter(g => g.id !== id))
-  }
+  const deleteGoal = useCallback((id) => {
+    setGoals((prev) => prev.filter((g) => g.id !== id))
+  }, [setGoals])
 
-  const depositToGoal = (id, amount, note = 'Deposit') => {
+  const depositToGoal = useCallback((id, amount, note = 'Deposit') => {
     const numAmount = Number(amount)
     if (!numAmount || numAmount <= 0) return
-    setGoals(prev =>
-      prev.map(g => g.id === id ? {
+    setGoals((prev) =>
+      prev.map((g) => (g.id === id ? {
         ...g,
         current: Number(g.current) + numAmount,
         history: [{ date: new Date().toLocaleDateString(), amount: numAmount, note }, ...(g.history || [])]
-      } : g)
+      } : g))
     )
-  }
+  }, [setGoals])
 
-  const getGoalById = (id) => goals.find(g => g.id === Number(id))
+  const getGoalById = useCallback((id) => goals.find((g) => g.id === Number(id)), [goals])
 
-  const value = { goals, setGoals, totalSaved, totalTarget, goalsCompleted, addGoal, updateGoal, deleteGoal, depositToGoal, getGoalById }
+  const value = useMemo(() => ({
+    goals,
+    setGoals,
+    totalSaved,
+    totalTarget,
+    goalsCompleted,
+    addGoal,
+    updateGoal,
+    deleteGoal,
+    depositToGoal,
+    getGoalById
+  }), [goals, setGoals, totalSaved, totalTarget, goalsCompleted, addGoal, updateGoal, deleteGoal, depositToGoal, getGoalById])
 
   return <GoalsContext4.Provider value={value}>{children}</GoalsContext4.Provider>
-}
-
-export function useGoals4() {
-  const context = useContext(GoalsContext4)
-  if (!context) throw new Error('useGoals4 must be used within a GoalsProvider4')
-  return context
-}
-
-export function withGoalsProvider(Component) {
-  function WrappedComponent(props) {
-    return <GoalsProvider4><Component {...props} /></GoalsProvider4>
-  }
-  WrappedComponent.displayName = `WithGoalsProvider(${Component.displayName || Component.name || 'Component'})`
-  return WrappedComponent
 }

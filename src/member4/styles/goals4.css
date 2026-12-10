@@ -991,3 +991,142 @@
 .alert-reset-btn:hover {
   color: #c4b5fd;
 }
+
+.goal-card-article {
+  display: flex;
+}
+.goal-card-article .goal-card {
+  width: 100%;
+}
+.goal-title,
+.goal-detail-title {
+  margin: 0;
+}
+
+.timeframe-grid {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr;
+  gap: 12px;
+}
+
+.fx-rate-caption {
+  font-size: 12px;
+  color: #8899bb;
+  margin: 4px 0 0;
+  font-weight: 400;
+}
+
+.currency-switcher {
+  display: inline-flex;
+  background: #101322;
+  border: 1px solid #2a3555;
+  border-radius: 8px;
+  padding: 2px;
+  gap: 2px;
+}
+
+.currency-pill {
+  background: transparent;
+  border: none;
+  color: #94a3b8;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 4px 8px;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.currency-pill:hover:not(:disabled) {
+  color: #f8fafc;
+}
+
+.currency-pill.active {
+  background: #4f46e5;
+  color: #ffffff;
+}
+
+.currency-pill:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.api-empty-card {
+  background: #101322;
+  border: 1px dashed #2a3555;
+  border-radius: 8px;
+  padding: 20px;
+  text-align: center;
+  color: #8899bb;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+@media (max-width: 768px) {
+  .goals-container {
+    padding: 16px;
+  }
+  .goals-summary {
+    flex-direction: column;
+    gap: 12px;
+  }
+  .alert-filters-bar {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
+  .alert-filters {
+    flex-wrap: wrap;
+  }
+  .goal-alert {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+  }
+  .goal-details-main {
+    padding: 20px;
+  }
+  .goal-stat-group {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+  .milestones-stepper {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .sim-stats-grid {
+    grid-template-columns: 1fr;
+  }
+  .investment-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+  }
+  .api-header-actions {
+    flex-wrap: wrap;
+  }
+  .api-error-card {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+
+@media (max-width: 480px) {
+  .goals-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+  }
+  .timeframe-grid,
+  .preview-grid {
+    grid-template-columns: 1fr;
+  }
+  .modal-content {
+    margin: 12px;
+    padding: 20px;
+  }
+  .goal-detail-title {
+    font-size: 22px;
+  }
+}

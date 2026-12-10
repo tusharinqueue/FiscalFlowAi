@@ -1,61 +1,134 @@
-// Ye custom hook async market investment rates fetch karta hai loading spinner, error handling aur retry function ke saath
-import { useState, useEffect, useCallback } from 'react'
+// Async REST API hook fetching live FX rates (Frankfurter API) with AbortController, loading, empty, error & retry states
+import { useState, useEffect, useCallback, useRef } from 'react'
+import {
+  INVESTMENT_TIERS,
+  calculateMonthlySip,
+  calculateEstimatedReturns,
+  formatConvertedMoney
+} from '../utils/investmentMath4'
+
+const FX_API_URL = 'https://api.frankfurter.app/latest?from=USD&to=INR,EUR,GBP'
 
 export function useInvestment4(goal, monthsRemaining, isCompleted) {
   const [invData, setInvData] = useState(null)
+  const [fxRates, setFxRates] = useState({ USD: 1 })
+  const [rateDate, setRateDate] = useState('')
+  const [selectedCurrency, setSelectedCurrency] = useState('USD')
   const [loadingApi, setLoadingApi] = useState(false)
   const [errorApi, setErrorApi] = useState(null)
+  const [isEmptyApi, setIsEmptyApi] = useState(false)
   const [simulateFailure, setSimulateFailure] = useState(false)
+  const abortRef = useRef(null)
+
+  const shouldFetch = Boolean(goal && !isCompleted && monthsRemaining > 0)
 
   const fetchMarketData = useCallback(async (shouldFail = false) => {
-    if (!goal || isCompleted || monthsRemaining <= 0) return
+    if (!shouldFetch) return
+
+    if (abortRef.current) {
+      abortRef.current.abort()
+    }
+    const controller = new AbortController()
+    abortRef.current = controller
+
     setLoadingApi(true)
     setErrorApi(null)
+    setIsEmptyApi(false)
+
     try {
-      await new Promise((resolve, reject) => {
-        setTimeout(() => shouldFail ? reject(new Error('Market API Gateway Timeout (504): Failed to connect to central financial rates service.')) : resolve(), 1200)
+      if (shouldFail) {
+        await new Promise((resolve) => setTimeout(resolve, 450))
+        throw new Error('Market FX API Gateway Timeout (504): Simulated network failure for error-handling demo.')
+      }
+
+      const response = await fetch(FX_API_URL, {
+        signal: controller.signal,
+        headers: { Accept: 'application/json' }
       })
-      setInvData([
-        { name: 'Fixed Deposits', type: 'low', rate: 0.065, displayRate: '6.5%' },
-        { name: 'Mutual Funds', type: 'medium', rate: 0.12, displayRate: '12.0%' },
-        { name: 'Stocks / IPOs', type: 'high', rate: 0.18, displayRate: '18.0%' }
-      ])
+
+      if (!response.ok) {
+        throw new Error(`REST API returned HTTP ${response.status} (${response.statusText || 'Request failed'}).`)
+      }
+
+      const payload = await response.json()
+      const rates = payload?.rates
+
+      if (!rates || Object.keys(rates).length === 0) {
+        setInvData([])
+        setIsEmptyApi(true)
+        return
+      }
+
+      setFxRates({ USD: 1, ...rates })
+      setRateDate(payload.date || '')
+      setInvData(INVESTMENT_TIERS)
     } catch (err) {
-      setErrorApi(err.message || 'An unexpected network error occurred.')
+      if (err.name === 'AbortError') return
+      setErrorApi(err.message || 'Unable to reach live financial rates API.')
       setInvData(null)
     } finally {
-      setLoadingApi(false)
+      if (!controller.signal.aborted) {
+        setLoadingApi(false)
+      }
     }
-  }, [goal, isCompleted, monthsRemaining])
+  }, [shouldFetch])
 
   useEffect(() => {
-    if (goal && !isCompleted && monthsRemaining > 0 && !invData && !loadingApi && !errorApi) {
+    if (shouldFetch && invData === null && !loadingApi && !errorApi && !isEmptyApi) {
       fetchMarketData(simulateFailure)
     }
-  }, [goal, isCompleted, monthsRemaining, invData, loadingApi, errorApi, simulateFailure, fetchMarketData])
+  }, [shouldFetch, invData, loadingApi, errorApi, isEmptyApi, simulateFailure, fetchMarketData])
 
-  const retry = () => fetchMarketData(simulateFailure)
+  useEffect(() => {
+    return () => {
+      if (abortRef.current) abortRef.current.abort()
+    }
+  }, [])
 
-  const toggleSimulateFailure = () => {
-    const nextMode = !simulateFailure
-    setSimulateFailure(nextMode)
-    fetchMarketData(nextMode)
+  const retry = useCallback(() => {
+    fetchMarketData(simulateFailure)
+  }, [fetchMarketData, simulateFailure])
+
+  const toggleSimulateFailure = useCallback(() => {
+    setSimulateFailure((prev) => {
+      const next = !prev
+      fetchMarketData(next)
+      return next
+    })
+  }, [fetchMarketData])
+
+  const goalCurrent = goal?.current
+  const goalTarget = goal?.target
+
+  const calculateRequiredMonthly = useCallback(
+    (annualRate) => calculateMonthlySip(goalCurrent, goalTarget, annualRate, monthsRemaining),
+    [goalCurrent, goalTarget, monthsRemaining]
+  )
+
+  const calculateTotalReturn = useCallback(
+    (monthlyPmt) => calculateEstimatedReturns(goalCurrent, goalTarget, monthlyPmt, monthsRemaining),
+    [goalCurrent, goalTarget, monthsRemaining]
+  )
+
+  const formatInSelectedCurrency = useCallback(
+    (usdAmount, fractionDigits = 0) => formatConvertedMoney(usdAmount, selectedCurrency, fxRates, fractionDigits),
+    [selectedCurrency, fxRates]
+  )
+
+  return {
+    invData,
+    fxRates,
+    rateDate,
+    selectedCurrency,
+    setSelectedCurrency,
+    formatInSelectedCurrency,
+    loadingApi,
+    errorApi,
+    isEmptyApi,
+    retry,
+    simulateFailure,
+    toggleSimulateFailure,
+    calculateRequiredMonthly,
+    calculateTotalReturn
   }
-
-  const calculateRequiredMonthly = (annualRate) => {
-    if (monthsRemaining <= 0 || !goal) return 0
-    const r = annualRate / 12, pv = Number(goal.current), fvTarget = Number(goal.target)
-    const fvOfPv = pv * Math.pow(1 + r, monthsRemaining)
-    const remainingFv = fvTarget - fvOfPv
-    if (remainingFv <= 0) return 0
-    return (remainingFv * r) / (Math.pow(1 + r, monthsRemaining) - 1)
-  }
-
-  const calculateTotalReturn = (monthlyPmt) => {
-    if (!goal) return 0
-    const returns = Number(goal.target) - (Number(goal.current) + (monthlyPmt * monthsRemaining))
-    return returns > 0 ? returns : 0
-  }
-
-  return { invData, loadingApi, errorApi, retry, simulateFailure, toggleSimulateFailure, calculateRequiredMonthly, calculateTotalReturn }
 }
