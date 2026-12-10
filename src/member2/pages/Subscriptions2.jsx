@@ -8,9 +8,11 @@ import SubscriptionModal2 from '../components/SubscriptionModal2'
 import SmartSubscriptionInsights2 from '../components/SmartSubscriptionInsights2'
 import UpcomingRenewals2 from '../components/UpcomingRenewals2'
 import {
+  BILLING_CYCLE_OPTIONS,
   calculateNextRenewalDate,
   getDaysUntilRenewal,
-  INITIAL_FORM_STATE
+  INITIAL_FORM_STATE,
+  isValidISODate
 } from '../utils/subscriptionUtils2'
 import '../../member1/styles/theme1.css'
 import '../styles/subscriptions2.css'
@@ -37,7 +39,10 @@ function validateSubscription(formData) {
   if (!formData.amount || Number(formData.amount) <= 0) {
     return 'Please enter a valid positive amount.'
   }
-  if (!formData.startDate || !formData.nextRenewalDate) {
+  if (!BILLING_CYCLE_OPTIONS.includes(formData.billingCycle)) {
+    return 'Please select a valid billing cycle.'
+  }
+  if (!isValidISODate(formData.startDate) || !isValidISODate(formData.nextRenewalDate)) {
     return 'Please select a valid start date.'
   }
   if (!formData.paymentMethod || !formData.status) {
@@ -103,6 +108,9 @@ export default function Subscriptions2() {
   const openEditModal = subscription => {
     const billingCycle = subscription.billingCycle || 'Monthly'
     const startDate = subscription.startDate || ''
+    const existingRenewalDate = isValidISODate(subscription.nextRenewalDate)
+      ? subscription.nextRenewalDate
+      : ''
 
     setModal({
       isOpen: true,
@@ -115,8 +123,8 @@ export default function Subscriptions2() {
         billingCycle,
         startDate,
         nextRenewalDate:
+          existingRenewalDate ||
           calculateNextRenewalDate(startDate, billingCycle) ||
-          subscription.nextRenewalDate ||
           ''
       }
     })
