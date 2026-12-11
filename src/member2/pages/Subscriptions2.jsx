@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import { useTransactions } from '../../shared/hooks/useTransactions'
 import { useLocalStorage2 } from '../hooks/useLocalStorage2'
 import DeleteConfirmModal2 from '../components/DeleteConfirmModal2'
@@ -8,12 +8,12 @@ import SubscriptionModal2 from '../components/SubscriptionModal2'
 import SmartSubscriptionInsights2 from '../components/SmartSubscriptionInsights2'
 import UpcomingRenewals2 from '../components/UpcomingRenewals2'
 import {
-  BILLING_CYCLE_OPTIONS,
   calculateNextRenewalDate,
   getDaysUntilRenewal,
   INITIAL_FORM_STATE,
   isValidISODate
 } from '../utils/subscriptionUtils2'
+import { validateSubscriptionForm } from '../utils/validationUtils2'
 import '../../member1/styles/theme1.css'
 import '../styles/subscriptions2.css'
 
@@ -28,27 +28,9 @@ const INITIAL_MODAL = {
   isOpen: false,
   editingId: null,
   formData: INITIAL_FORM_STATE,
-  errorMessage: ''
-}
-
-/**
- * Validate subscription form fields before saving
- */
-function validateSubscription(formData) {
-  if (!formData.name.trim()) return 'Please enter a subscription name.'
-  if (!formData.amount || Number(formData.amount) <= 0) {
-    return 'Please enter a valid positive amount.'
-  }
-  if (!BILLING_CYCLE_OPTIONS.includes(formData.billingCycle)) {
-    return 'Please select a valid billing cycle.'
-  }
-  if (!isValidISODate(formData.startDate) || !isValidISODate(formData.nextRenewalDate)) {
-    return 'Please select a valid start date.'
-  }
-  if (!formData.paymentMethod || !formData.status) {
-    return 'Please complete all required fields.'
-  }
-  return ''
+  errorMessage: '',
+  fieldErrors: {},
+  isSubmitting: false
 }
 
 export default function Subscriptions2() {
@@ -60,6 +42,7 @@ export default function Subscriptions2() {
   const [filters, setFilters] = useState(DEFAULT_FILTERS)
   const [modal, setModal] = useState(INITIAL_MODAL)
   const [subscriptionToDelete, setSubscriptionToDelete] = useState(null)
+  const isSubmittingRef = useRef(false)
 
   const { searchTerm, category, status, cycle } = filters
 
@@ -95,9 +78,13 @@ export default function Subscriptions2() {
   }
 
   const resetFilters = () => setFilters(DEFAULT_FILTERS)
-  const closeModal = () => setModal(INITIAL_MODAL)
+  const closeModal = () => {
+    isSubmittingRef.current = false
+    setModal(INITIAL_MODAL)
+  }
 
   const openAddModal = () => {
+    isSubmittingRef.current = false
     setModal({
       ...INITIAL_MODAL,
       isOpen: true,
@@ -106,6 +93,7 @@ export default function Subscriptions2() {
   }
 
   const openEditModal = subscription => {
+    isSubmittingRef.current = false
     const billingCycle = subscription.billingCycle || 'Monthly'
     const startDate = subscription.startDate || ''
     const existingRenewalDate = isValidISODate(subscription.nextRenewalDate)
@@ -116,6 +104,8 @@ export default function Subscriptions2() {
       isOpen: true,
       editingId: subscription.id,
       errorMessage: '',
+      fieldErrors: {},
+      isSubmitting: false,
       formData: {
         ...INITIAL_FORM_STATE,
         ...subscription,
@@ -135,47 +125,70 @@ export default function Subscriptions2() {
 
     setModal(current => {
       const formData = { ...current.formData, [name]: value }
+      const nextFieldErrors = { ...current.fieldErrors }
+      delete nextFieldErrors[name]
 
       if (name === 'startDate' || name === 'billingCycle') {
         formData.nextRenewalDate = calculateNextRenewalDate(
           formData.startDate,
           formData.billingCycle
         )
+        if (isValidISODate(formData.nextRenewalDate)) {
+          delete nextFieldErrors.nextRenewalDate
+        }
       }
 
-      return { ...current, formData }
+      return {
+        ...current,
+        formData,
+        fieldErrors: nextFieldErrors,
+        errorMessage: Object.values(nextFieldErrors)[0] || ''
+      }
     })
   }
 
   const saveSubscription = event => {
     event.preventDefault()
 
+    if (isSubmittingRef.current || modal.isSubmitting) return
+
     const { formData, editingId } = modal
-    const errorMessage = validateSubscription(formData)
-    if (errorMessage) {
-      setModal(current => ({ ...current, errorMessage }))
+    const { isValid, errors, sanitized } = validateSubscriptionForm(formData)
+
+    if (!isValid) {
+      const firstError = Object.values(errors)[0] || 'Please fix the highlighted fields.'
+      setModal(current => ({
+        ...current,
+        errorMessage: firstError,
+        fieldErrors: errors
+      }))
       return
     }
 
-    const newId = editingId || Date.now()
-    const subscription = {
-      ...formData,
-      id: newId,
-      name: formData.name.trim(),
-      amount: Number(formData.amount)
+    isSubmittingRef.current = true
+    setModal(current => ({ ...current, isSubmitting: true, errorMessage: '', fieldErrors: {} }))
+
+    try {
+      const newId = editingId || Date.now()
+      const subscription = {
+        ...sanitized,
+        id: newId
+      }
+
+      // Update subscriptions list state
+      setSubscriptions(current =>
+        editingId
+          ? current.map(item => item.id === editingId ? subscription : item)
+          : [subscription, ...current]
+      )
+
+      // Sync linked transaction with Member 1 transactions via context
+      syncTxn(subscription, Boolean(editingId))
+
+      closeModal()
+    } finally {
+      isSubmittingRef.current = false
     }
-
-    // Update subscriptions list state
-    setSubscriptions(current =>
-      editingId
-        ? current.map(item => item.id === editingId ? subscription : item)
-        : [subscription, ...current]
-    )
-
-    // Sync linked transaction with Member 1 transactions via context
-    syncTxn(subscription, Boolean(editingId))
-
-    closeModal()
   }
 
   const confirmDelete = id => {
