@@ -6,12 +6,16 @@ import { useSelector, useDispatch } from 'react-redux'
 import jsPDF from 'jspdf'
 import autoTable from 'jspdf-autotable'
 import {
+  fetchTransactions,
   addTransaction,
-  editTransaction,
+  updateTransaction,
   deleteTransaction,
-  setTransactions,
-  loadTransactionsFromStorage,
-  STORAGE_KEY,
+  clearOperationStatus,
+  selectTransactions,
+  selectTransactionsLoading,
+  selectTransactionsError,
+  selectOperationStatus,
+  selectOperationError,
 } from '../../redux/transactionsSlice'
 import '../styles/theme1.css'
 import '../styles/txnpage1.css'
@@ -68,7 +72,12 @@ export default function Transactions1() {
 
   // Redux hooks: dispatch for sending actions, useSelector for accessing Redux state
   const dispatch = useDispatch()
-  const transactions = useSelector((state) => state.transactions.items)
+  const transactions = useSelector(selectTransactions)
+  const loading = useSelector(selectTransactionsLoading)
+  const error = useSelector(selectTransactionsError)
+  const operationStatus = useSelector(selectOperationStatus)
+  const operationError = useSelector(selectOperationError)
+  const isMutating = operationStatus === 'pending'
 
   // showModal: true = the Add/Edit form is visible, false = it is hidden
   const [showModal, setShowModal] = useState(false)
@@ -113,18 +122,10 @@ export default function Transactions1() {
   const [exportSuccess, setExportSuccess] = useState('')
 
 
-  // Synchronize Redux state with localStorage when the component mounts
-  // (In case other pages like Subscriptions added or modified transactions in localStorage)
+  // Fetch transactions from json-server REST API on mount
   useEffect(() => {
-    const saved = loadTransactionsFromStorage()
-    dispatch(setTransactions(saved))
+    dispatch(fetchTransactions())
   }, [dispatch])
-
-  // Redux store.subscribe in store.js automatically persists all changes to localStorage.
-  // This effect serves as an additional synchronization guarantee with localStorage.
-  useEffect(() => {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(transactions))
-  }, [transactions])
 
 
 
@@ -309,7 +310,7 @@ export default function Transactions1() {
 
 
   // ── Submit Handler (Controlled Form Submission & Validation) ──
-  function handleSubmit(e) {
+  async function handleSubmit(e) {
     e.preventDefault() // 1. Stop default browser page reload
 
     // 2. Validate all fields
@@ -333,35 +334,36 @@ export default function Transactions1() {
     setErrors({})
     setFormError('')
 
-    // 4. Dispatch to Redux store
-    if (editingId) {
-      // EDIT MODE: dispatch editTransaction action to Redux store
-      dispatch(
-        editTransaction({
-          id: editingId,
+    // 4. Dispatch async thunk to REST API via Redux store
+    try {
+      if (editingId) {
+        await dispatch(
+          updateTransaction({
+            id: editingId,
+            title: form.title.trim(),
+            amount: parseFloat(form.amount),
+            type: form.type,
+            category: form.category,
+            date: form.date,
+            description: form.description.trim(),
+          })
+        ).unwrap()
+      } else {
+        const newTransaction = {
           title: form.title.trim(),
           amount: parseFloat(form.amount),
           type: form.type,
           category: form.category,
           date: form.date,
           description: form.description.trim(),
-        })
-      )
-    } else {
-      // ADD MODE: create new transaction and dispatch addTransaction action to Redux store
-      const newTransaction = {
-        id: Date.now().toString(),
-        title: form.title.trim(),
-        amount: parseFloat(form.amount),
-        type: form.type,
-        category: form.category,
-        date: form.date,
-        description: form.description.trim(),
+        }
+        await dispatch(addTransaction(newTransaction)).unwrap()
       }
-      dispatch(addTransaction(newTransaction))
-    }
 
-    closeModal() // Close modal and reset form
+      closeModal() // Close modal and reset form only after API succeeds
+    } catch (err) {
+      setFormError(typeof err === 'string' ? err : err?.message || 'Operation failed. Please try again.')
+    }
   }
 
 
@@ -371,9 +373,13 @@ export default function Transactions1() {
   // blocked by browser preview environments.
   const [itemToDelete, setItemToDelete] = useState(null)
 
-  function confirmDelete(id) {
-    dispatch(deleteTransaction(id))
-    setItemToDelete(null)
+  async function confirmDelete(id) {
+    try {
+      await dispatch(deleteTransaction(id)).unwrap()
+      setItemToDelete(null)
+    } catch {
+      // Error state is stored in Redux (operationError) and displayed in the UI banner
+    }
   }
 
 
@@ -830,8 +836,45 @@ export default function Transactions1() {
 
       </div>
 
-      {/*  Transaction list (or empty state)  */}
-      {transactions.length === 0 ? (
+      {/* ── Operation error notification (e.g. failed delete/update/add) ── */}
+      {operationError && !showModal && (
+        <div className="t1-form-error" role="alert" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
+          <span>⚠ {operationError}</span>
+          <button
+            type="button"
+            className="t1-btn-edit"
+            onClick={() => dispatch(clearOperationStatus())}
+          >
+            Dismiss
+          </button>
+        </div>
+      )}
+
+      {/*  Transaction list (loading, error, or empty state)  */}
+      {loading ? (
+
+        <div className="t1-empty" role="status" aria-live="polite">
+          <div className="t1-export-spinner" style={{ width: '28px', height: '28px', margin: '0 auto 12px' }} />
+          <p className="t1-empty__title">Loading transactions…</p>
+          <p className="t1-empty__sub">Fetching your records from the server.</p>
+        </div>
+
+      ) : error ? (
+
+        <div className="t1-empty" role="alert">
+          <div className="t1-empty__icon">⚠️</div>
+          <p className="t1-empty__title">Could not load transactions</p>
+          <p className="t1-empty__sub">{error}</p>
+          <button
+            type="button"
+            className="t1-btn-clear-filters"
+            onClick={() => dispatch(fetchTransactions())}
+          >
+            Retry
+          </button>
+        </div>
+
+      ) : transactions.length === 0 ? (
 
         /* ── Case 1: user has no transactions at all ── */
         <div className="t1-empty">
@@ -912,9 +955,10 @@ export default function Transactions1() {
                       <span style={{ fontSize: '12px', color: 'var(--m1-expense)', fontWeight: 'bold', marginRight: '4px' }}>Sure?</span>
                       <button
                         className="t1-btn-delete"
+                        disabled={isMutating}
                         onClick={() => confirmDelete(txn.id)}
                       >
-                        Yes
+                        {isMutating ? '...' : 'Yes'}
                       </button>
                       <button
                         className="t1-btn-edit"
@@ -1099,11 +1143,13 @@ export default function Transactions1() {
 
               {/* Cancel and Submit buttons */}
               <div className="t1-form-actions">
-                <button type="button" className="t1-btn-cancel" onClick={closeModal}>
+                <button type="button" className="t1-btn-cancel" onClick={closeModal} disabled={isMutating}>
                   Cancel
                 </button>
-                <button type="submit" className="t1-btn-submit">
-                  {editingId ? 'Update Transaction' : 'Add Transaction'}
+                <button type="submit" className="t1-btn-submit" disabled={isMutating}>
+                  {isMutating
+                    ? (editingId ? 'Updating…' : 'Adding…')
+                    : (editingId ? 'Update Transaction' : 'Add Transaction')}
                 </button>
               </div>
 

@@ -1,0 +1,59 @@
+{
+  "transactions": [
+    {
+      "id": "1734000001001",
+      "title": "Monthly Salary",
+      "amount": 75000,
+      "type": "income",
+      "category": "Salary",
+      "date": "2026-12-01",
+      "description": "December payroll deposit"
+    },
+    {
+      "id": "1734000001002",
+      "title": "Apartment Rent",
+      "amount": 18500,
+      "type": "expense",
+      "category": "Bills",
+      "date": "2026-12-03",
+      "description": "Monthly house rent payment"
+    },
+    {
+      "id": "1734000001003",
+      "title": "Grocery & Fresh Produce",
+      "amount": 2450.5,
+      "type": "expense",
+      "category": "Food",
+      "date": "2026-12-05",
+      "description": "Weekly supermarket groceries"
+    },
+    {
+      "id": "1734000001004",
+      "title": "Metro & Cab Commute",
+      "amount": 860,
+      "type": "expense",
+      "category": "Transport",
+      "date": "2026-12-07",
+      "description": "Office commute passes and rides"
+    },
+    {
+      "id": "1734000001005",
+      "title": "Freelance UI Consultation",
+      "amount": 12000,
+      "type": "income",
+      "category": "Salary",
+      "date": "2026-12-09",
+      "description": "Design review milestone payment"
+    },
+    {
+      "id": "1734000001006",
+      "title": "Movie & Dinner",
+      "amount": 1450,
+      "type": "expense",
+      "category": "Entertainment",
+      "date": "2026-12-11",
+      "description": "Weekend cinema tickets and snacks"
+    }
+  ],
+  "$schema": "./node_modules/json-server/schema.json"
+}
