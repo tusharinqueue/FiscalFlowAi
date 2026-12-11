@@ -1,4 +1,5 @@
-// Lazy-loaded & memoized Predictive "What-If" Savings Simulator component
+// Ye lazy-loaded "What-If" Savings Simulator component hai
+// User slider move karke dekh sakta hai ki monthly saving badhane/ghatane se goal kab complete hoga
 import React, { memo } from 'react'
 
 const PredictiveSimulator4 = memo(function PredictiveSimulator4({
@@ -29,6 +30,7 @@ const PredictiveSimulator4 = memo(function PredictiveSimulator4({
           <label htmlFor="m4-sim-slider">What if I save each month:</label>
           <span className="slider-amt">{formatMoney(simRate)} / mo</span>
         </div>
+        {/* Slider change hote hi parent GoalDetailsPage4 mein simForecast dubara compute hota hai */}
         <input
           id="m4-sim-slider"
           type="range"
@@ -57,6 +59,7 @@ const PredictiveSimulator4 = memo(function PredictiveSimulator4({
           <div className="sim-stat-val">{formatMoney(dailyRate)} / day</div>
         </div>
       </div>
+      {/* paceStatus ke hisab se banner color aur message change hota hai: ahead (green), behind (red), ontrack (purple) */}
       <div className={`sim-insight-banner ${paceStatus}`}>{paceMessage}</div>
     </section>
   )

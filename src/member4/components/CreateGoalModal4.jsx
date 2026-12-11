@@ -1,4 +1,5 @@
-// Lazy-loaded Create Goal Modal with useRef auto-focus, Escape dismissal, and live SIP preview
+// Ye lazy-loaded modal component naya financial goal create karne ke liye hai
+// Isme useRef auto-focus, Escape key se close, backdrop click aur live monthly SIP preview hai
 import React, { useEffect, useMemo, useRef } from 'react'
 import InputField4 from './InputField4'
 import SelectField4 from './SelectField4'
@@ -32,6 +33,7 @@ export default function CreateGoalModal4({
 }) {
   const titleInputRef = useRef(null)
 
+  // Modal khulte hi Goal Title input par focus karte hain aur Escape dabane par modal band hota hai
   useEffect(() => {
     titleInputRef.current?.focus()
     const handleKeyDown = (e) => {
@@ -41,6 +43,7 @@ export default function CreateGoalModal4({
     return () => window.removeEventListener('keydown', handleKeyDown)
   }, [onClose])
 
+  // Jab user target aur time horizon type kare, tab live calculate ho jata hai ki FD/MF/Stocks mein kitna monthly invest karna hoga
   const previewCards = useMemo(() => {
     if (!newGoal.target || !newGoal.timeframeValue) return null
     const months = newGoal.timeframeUnit === 'years'
@@ -62,6 +65,7 @@ export default function CreateGoalModal4({
       aria-modal="true"
       aria-labelledby="m4-create-goal-title"
       onClick={(e) => {
+        // Sirf bahar overlay par click karne par band ho, modal card ke andar click karne par nahi
         if (e.target === e.currentTarget) onClose()
       }}
     >

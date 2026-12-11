@@ -1,4 +1,4 @@
-// Memoized reusable SelectField component for category and duration dropdowns
+// Ye reusable Select dropdown component hai category icon aur duration unit (Years/Months) select karne ke liye
 import React, { memo } from 'react'
 
 const SelectField4 = memo(function SelectField4({
@@ -11,6 +11,7 @@ const SelectField4 = memo(function SelectField4({
   return (
     <div className={`m4-form-group ${showError ? 'has-error' : ''}`}>
       {label && <label htmlFor={selectId} className="m4-form-label">{label} {required && <span className="m4-required-star">*</span>}</label>}
+      {/* Passed options array [{ value, label }] se dynamically dropdown items render hote hain */}
       <select
         id={selectId}
         name={name}
@@ -23,7 +24,7 @@ const SelectField4 = memo(function SelectField4({
       >
         {options.map((opt) => <option key={opt.value} value={opt.value}>{opt.label}</option>)}
       </select>
-      {showError && <div className="m4-field-error" role="alert"><span className="error-dot">●</span> {error}</div>}
+      {showError && <div id={`${selectId}-error`} className="m4-field-error" role="alert"><span className="error-dot">●</span> {error}</div>}
       {!showError && helperText && <div className="m4-field-helper">{helperText}</div>}
     </div>
   )

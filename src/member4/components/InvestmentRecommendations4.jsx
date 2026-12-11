@@ -1,4 +1,5 @@
-// Lazy-loaded & memoized Investment Recommendations powered by live Frankfurter REST API FX rates
+// Ye lazy-loaded component live Frankfurter REST API FX rates ke saath investment tiers (FD, MF, Stocks) dikhata hai
+// Isme 4 states cleanly handle hoti hain: loading, error + retry, empty state, aur success cards
 import React, { memo } from 'react'
 import Button4 from './Button4'
 import { CURRENCY_META } from '../utils/investmentMath4'
@@ -30,6 +31,7 @@ const InvestmentRecommendations4 = memo(function InvestmentRecommendations4({
       <div className="investment-header">
         <div>
           <h3 id="m4-investment-heading">Smart Investment Recommendations</h3>
+          {/* Jab API success ho jaye toh live conversion rate aur API ki date header ke neeche dikhate hain */}
           {rateDate && !errorApi && (
             <p className="fx-rate-caption">
               Live Frankfurter FX API ({rateDate}): 1 USD = {currentRate.toFixed(selectedCurrency === 'USD' ? 0 : 2)} {selectedCurrency}
@@ -37,6 +39,7 @@ const InvestmentRecommendations4 = memo(function InvestmentRecommendations4({
           )}
         </div>
         <div className="api-header-actions">
+          {/* Currency pills: user live FX rate se USD, INR, EUR, ya GBP mein SIP amounts dekh sakta hai */}
           <div className="currency-switcher" role="group" aria-label="Select display currency">
             {CURRENCY_KEYS.map((code) => (
               <button
@@ -50,6 +53,7 @@ const InvestmentRecommendations4 = memo(function InvestmentRecommendations4({
               </button>
             ))}
           </div>
+          {/* Presentation/viva mein API error aur Retry workflow dikhane ka toggle button */}
           <button
             type="button"
             className={`demo-toggle-btn ${simulateFailure ? 'active' : ''}`}
@@ -61,13 +65,15 @@ const InvestmentRecommendations4 = memo(function InvestmentRecommendations4({
         </div>
       </div>
 
+      {/* State 1: API loading spinner */}
       {loadingApi && (
         <div className="api-loader" role="status" aria-live="polite">
           <div className="spinner" aria-hidden="true"></div>
-          <span>Fetching live FX & market rates from REST API...</span>
+          <span>Fetching live FX &amp; market rates from REST API...</span>
         </div>
       )}
 
+      {/* State 2: API error card with Retry button */}
       {!loadingApi && errorApi && (
         <div className="api-error-card" role="alert">
           <div className="api-error-content">
@@ -81,6 +87,7 @@ const InvestmentRecommendations4 = memo(function InvestmentRecommendations4({
         </div>
       )}
 
+      {/* State 3: Empty state jab API se koi rate ya tier na mile */}
       {!loadingApi && !errorApi && (isEmptyApi || (invData && invData.length === 0)) && (
         <div className="api-empty-card">
           <p>No investment recommendations or exchange rates are currently available.</p>
@@ -88,6 +95,7 @@ const InvestmentRecommendations4 = memo(function InvestmentRecommendations4({
         </div>
       )}
 
+      {/* State 4: Success state — 3 risk tiers ke SIP aur estimated returns render karna */}
       {!loadingApi && !errorApi && !isEmptyApi && invData && invData.length > 0 && (
         <>
           <p style={{ color: '#8899bb', fontSize: '14px', marginBottom: '20px' }}>

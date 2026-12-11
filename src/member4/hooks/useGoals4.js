@@ -1,4 +1,4 @@
-// Custom hook to consume Member 4 GoalsContext4 safely
+// Ye custom hook GoalsContext4 se data read karne ke liye hai — agar Provider missing ho toh clear error throw karega
 import { useContext } from 'react'
 import { GoalsContext4 } from '../context/goalsContextValue4'
 

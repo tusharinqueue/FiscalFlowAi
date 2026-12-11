@@ -1,10 +1,12 @@
-// Memoized semantic GoalCard component rendered inside the Goals grid
+// Ye memoized GoalCard component hai jo dashboard grid mein ek single goal card aur uska progress bar dikhata hai
 import React, { memo } from 'react'
 import { Link } from 'react-router-dom'
 
 const GoalCard4 = memo(function GoalCard4({ goal, formatMoney }) {
+  // Progress ko 100% par cap rakhte hain taaki over-deposit hone par bar bahar na nikle
   const percent = Math.min((Number(goal.current) / Number(goal.target)) * 100, 100)
   const isCompleted = percent >= 100
+  // Agar timeframeValue di hai toh wo dikhao, warna deadline date show karo
   const timeDisplay = goal.timeframeValue
     ? `In ${goal.timeframeValue} ${goal.timeframeUnit}`
     : goal.deadline
@@ -13,6 +15,7 @@ const GoalCard4 = memo(function GoalCard4({ goal, formatMoney }) {
 
   return (
     <article className="goal-card-article">
+      {/* Click karne par dynamic route /goals/:id par detail page khulta hai */}
       <Link to={`/goals/${goal.id}`} className="goal-card">
         <div className="goal-card-header">
           <h3 className="goal-title">{goal.title}</h3>
@@ -29,6 +32,7 @@ const GoalCard4 = memo(function GoalCard4({ goal, formatMoney }) {
           aria-valuemin={0}
           aria-valuemax={100}
         >
+          {/* Goal complete hone par progress bar green se blue ho jata hai */}
           <div
             className="goal-progress-bar-fill"
             style={{ width: `${percent}%`, background: isCompleted ? '#3b82f6' : '#34d399' }}

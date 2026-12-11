@@ -1,3 +1,4 @@
+/* Member 4 Financial Goals styles — layout, cards, modal, alerts, simulator, FX API & responsive breakpoints */
 .goals-container {
   max-width: 900px;
   margin: 0 auto;
@@ -135,6 +136,7 @@
   gap: 30px;
   margin-top: 20px;
 }
+/* Tablet aur mobile screens ke liye responsive breakpoints */
 @media (max-width: 768px) {
   .goal-details-layout {
     grid-template-columns: 1fr;
@@ -992,6 +994,7 @@
   color: #c4b5fd;
 }
 
+/* Live FX currency switcher aur empty state styling */
 .goal-card-article {
   display: flex;
 }
@@ -1064,6 +1067,7 @@
   gap: 12px;
 }
 
+/* Tablet aur mobile screens ke liye responsive breakpoints */
 @media (max-width: 768px) {
   .goals-container {
     padding: 16px;

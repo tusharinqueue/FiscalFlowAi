@@ -1,4 +1,5 @@
-// Memoized reusable Button component with variants and loading spinner
+// Ye reusable Button component hai jisme alag-alag variants (primary, secondary, danger, outline, preset) aur loading spinner milta hai
+// React.memo lagaya hai taaki jab props change na hon toh button faltu re-render na ho
 import React, { memo } from 'react'
 
 const Button4 = memo(function Button4({
@@ -16,6 +17,7 @@ const Button4 = memo(function Button4({
     <button
       type={type}
       onClick={onClick}
+      // Loading ke time bhi button disable rakhte hain taaki user double-submit na kar sake
       disabled={disabled || isLoading}
       title={title}
       className={`m4-btn m4-btn-${variant} ${className} ${isLoading ? 'is-loading' : ''}`}

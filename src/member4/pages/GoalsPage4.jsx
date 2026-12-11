@@ -1,4 +1,4 @@
-// Main Financial Goals dashboard with semantic HTML5, memoized cards, and lazy-loaded Create Goal modal
+// Ye main Financial Goals dashboard page hai: yahan saare goals, summary cards, smart risk alerts aur lazy-loaded Create Goal modal milte hain
 import React, { lazy, Suspense, useCallback, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useGoals4 } from '../hooks/useGoals4'
@@ -9,6 +9,7 @@ import GoalCard4 from '../components/GoalCard4'
 import Button4 from '../components/Button4'
 import '../styles/goals4.css'
 
+// Modal ko lazy-load kiya hai taaki jab user "Create Goal" par click kare tabhi iska JS chunk download ho
 const CreateGoalModal4 = lazy(() => import('../components/CreateGoalModal4'))
 
 const INITIAL_GOAL_FORM = {
@@ -23,6 +24,7 @@ const INITIAL_GOAL_FORM = {
 const ALERT_FILTERS = ['all', 'urgent', 'overdue', 'celebration']
 
 function GoalsPage4Base() {
+  // Global goals Context se state/actions aur Zustand store se alerts nikal rahe hain
   const { goals, addGoal, totalSaved, totalTarget, goalsCompleted } = useGoals4()
   const { alerts, dismissAlert, resetDismissed, riskFilter, setRiskFilter, dismissedCount } = useAlerts4(goals)
 
@@ -34,6 +36,7 @@ function GoalsPage4Base() {
 
   const formatMoney = useCallback((amt) => '$' + Number(amt).toLocaleString(), [])
 
+  // Field change hone par state update hoti hai; agar field pehle se touched hai toh live re-validate karte hain
   const handleFieldChange = useCallback((field, value) => {
     setNewGoal((prev) => {
       const updated = { ...prev, [field]: value }
@@ -45,12 +48,14 @@ function GoalsPage4Base() {
     })
   }, [touched])
 
+  // Input se bahar nikalne (blur) par field ko touched mark karke errors dikhate hain
   const handleBlur = useCallback((field) => {
     setTouched((prev) => ({ ...prev, [field]: true }))
     const { errors } = validateGoalForm(newGoal)
     setFormErrors(errors)
   }, [newGoal])
 
+  // Form submit hone par saare fields validate karke naya goal Context mein save karte hain
   const handleCreate = useCallback((e) => {
     e.preventDefault()
     setTouched({ title: true, target: true, timeframeValue: true, deadline: true })
@@ -59,6 +64,7 @@ function GoalsPage4Base() {
     if (!isValid) return
 
     setIsSubmitting(true)
+    // Chhota sa UX delay taaki user save spinner dekh sake aur modal smoothly reset ho
     setTimeout(() => {
       addGoal(newGoal)
       setIsModalOpen(false)
@@ -69,6 +75,7 @@ function GoalsPage4Base() {
     }, 250)
   }, [addGoal, newGoal])
 
+  // Modal kholne se pehle form aur validation state bilkul fresh kar dete hain
   const openModal = useCallback(() => {
     setNewGoal(INITIAL_GOAL_FORM)
     setTouched({})
