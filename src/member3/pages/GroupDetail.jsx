@@ -26,8 +26,10 @@
 // ============================================================================
 
 import React, { useMemo, useState } from 'react'
-import { Lightbulb, Receipt } from 'lucide-react'
+import { Camera, Lightbulb, Receipt, ReceiptText } from 'lucide-react'
 import { useSplitwise } from '../context/SplitwiseContext'
+import BillScannerModal from '../components/BillScannerModal'
+import { applyExpenseToBalances } from '../utils/splitBalances'
 import '../styles/splitwise.css'
 
 export default function GroupDetail({ group: propGroup, onUpdate, onBack }) {
@@ -55,6 +57,7 @@ export default function GroupDetail({ group: propGroup, onUpdate, onBack }) {
   const [paidBy, setPaidBy] = useState('')           // Name of member who paid
   const [splitWith, setSplitWith] = useState([])     // Array of member names sharing the bill
   const [error, setError] = useState('')             // Validation error message
+  const [showBillScanner, setShowBillScanner] = useState(false)
 
   // Memoized balances, greedy settlements, and group total so input typing doesn't recompute
   const { balances, settlements, total } = useMemo(() => {
@@ -68,14 +71,7 @@ export default function GroupDetail({ group: propGroup, onUpdate, onBack }) {
     })
 
     currentGroup.expenses.forEach(exp => {
-      if (!exp.splitAmong || exp.splitAmong.length === 0) return
-      const share = exp.amount / exp.splitAmong.length
-      exp.splitAmong.forEach(member => {
-        if (member !== exp.paidBy) {
-          bal[member] = (bal[member] ?? 0) - share
-          bal[exp.paidBy] = (bal[exp.paidBy] ?? 0) + share
-        }
-      })
+      applyExpenseToBalances(bal, exp)
     })
 
     const owes = Object.entries(bal)
@@ -224,6 +220,19 @@ export default function GroupDetail({ group: propGroup, onUpdate, onBack }) {
     setSplitWith([])
   }
 
+  function handleSaveScannedBill(billPayload) {
+    if (ctxAddExpense) {
+      ctxAddExpense(currentGroup.id, billPayload)
+    } else if (onUpdate) {
+      const newExpense = {
+        id: Date.now(),
+        ...billPayload,
+        date: new Date().toLocaleDateString('en-IN'),
+      }
+      onUpdate({ ...currentGroup, expenses: [newExpense, ...currentGroup.expenses] })
+    }
+  }
+
   // Removes an expense by its ID
   function handleRemoveExpense(expenseId) {
     if (ctxDeleteExpense) {
@@ -294,7 +303,17 @@ export default function GroupDetail({ group: propGroup, onUpdate, onBack }) {
 
       {currentGroup.members.length >= 2 && (
         <div className="m3-section">
-          <h2>Add Expense</h2>
+          <div className="m3-section-head">
+            <h2>Add Expense</h2>
+            <button
+              type="button"
+              className="m3-chip-btn m3-scan-trigger"
+              onClick={() => setShowBillScanner(true)}
+            >
+              <Camera size={15} aria-hidden="true" />
+              <span>Scan Bill</span>
+            </button>
+          </div>
           {error && <p className="m3-error">{error}</p>}
 
           {/* Semantic Form for Adding Expense */}
@@ -369,13 +388,34 @@ export default function GroupDetail({ group: propGroup, onUpdate, onBack }) {
               >
                 <div className="m3-expense-left">
                   <div className="m3-expense-badge-icon" aria-hidden="true">
-                    <Receipt size={16} />
+                    {exp.expenseType === 'bill' ? <ReceiptText size={16} /> : <Receipt size={16} />}
                   </div>
                   <div className="m3-expense-info">
-                    <span className="m3-expense-title">{exp.title}</span>
+                    <div className="m3-expense-title-row">
+                      <span className="m3-expense-title">{exp.title}</span>
+                      {exp.expenseType === 'bill' && (
+                        <span className="m3-bill-badge">
+                          Bill · {exp.items?.length || 0} {exp.items?.length === 1 ? 'item' : 'items'}
+                        </span>
+                      )}
+                    </div>
                     <span className="m3-expense-meta">
                       Paid by <strong>{exp.paidBy}</strong> · split among {exp.splitAmong.join(', ')} · {exp.date}
                     </span>
+                    {exp.expenseType === 'bill' && Array.isArray(exp.items) && exp.items.length > 0 && (
+                      <ul className="m3-expense-bill-items">
+                        {exp.items.map((item, itemIdx) => (
+                          <li key={`${exp.id}-item-${itemIdx}`}>
+                            <span>
+                              {item.name} × {item.quantity} (₹{Number(item.unitPrice).toLocaleString('en-IN')} each)
+                            </span>
+                            <span>
+                              ₹{Number(item.totalPrice).toLocaleString('en-IN')} · {item.splitAmong.join(', ')}
+                            </span>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
                   </div>
                 </div>
                 <div className="m3-expense-right">
@@ -451,6 +491,12 @@ export default function GroupDetail({ group: propGroup, onUpdate, onBack }) {
           </div>
         </div>
       )}
+      <BillScannerModal
+        isOpen={showBillScanner}
+        members={currentGroup.members}
+        onAddBill={handleSaveScannedBill}
+        onClose={() => setShowBillScanner(false)}
+      />
     </div>
   )
 }
