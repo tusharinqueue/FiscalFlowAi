@@ -1246,3 +1246,129 @@
   }
 }
 
+
+/* ── AI Insights, Unusual Spending & Budget Impact ─────────────────── */
+.t1-unusual-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+  background: rgba(245, 158, 11, 0.16);
+  color: #f59e0b;
+  border: 1px solid rgba(245, 158, 11, 0.35);
+}
+
+.t1-insights-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.t1-insight-card {
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: rgba(139, 92, 246, 0.08);
+  border: 1px solid var(--m1-border);
+}
+
+.t1-insight-card--warn {
+  background: rgba(245, 158, 11, 0.09);
+  border-color: rgba(245, 158, 11, 0.35);
+}
+
+.t1-insight-card__title {
+  margin: 0 0 4px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--m1-text);
+}
+
+.t1-insight-card__text {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--m1-text-secondary);
+}
+
+.t1-insight-card__ai {
+  margin: 8px 0 0;
+  padding-top: 8px;
+  border-top: 1px solid var(--m1-border);
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--m1-text);
+}
+
+.t1-insight-card__error {
+  margin: 6px 0 0;
+  font-size: 12px;
+  color: var(--m1-expense);
+}
+
+.t1-btn-ai-inline {
+  margin-top: 8px;
+  padding: 6px 10px;
+  border-radius: 8px;
+  border: 1px solid rgba(139, 92, 246, 0.4);
+  background: rgba(139, 92, 246, 0.14);
+  color: var(--m1-text);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.t1-btn-ai-inline:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.t1-ai-section {
+  margin-top: 16px;
+}
+
+.t1-btn-ai {
+  width: 100%;
+  padding: 10px 14px;
+  border-radius: 10px;
+  border: 1px solid rgba(139, 92, 246, 0.45);
+  background: linear-gradient(135deg, rgba(139, 92, 246, 0.22), rgba(59, 130, 246, 0.18));
+  color: var(--m1-text);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: opacity 0.2s ease, transform 0.15s ease;
+}
+
+.t1-btn-ai:hover:not(:disabled) {
+  opacity: 0.92;
+  transform: translateY(-1px);
+}
+
+.t1-btn-ai:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.t1-ai-result {
+  margin-top: 12px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: rgba(139, 92, 246, 0.08);
+  border: 1px solid rgba(139, 92, 246, 0.3);
+}
+
+.t1-ai-result__body {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.t1-ai-result__body p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--m1-text-secondary);
+}

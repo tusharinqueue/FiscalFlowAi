@@ -1,6 +1,7 @@
 const API_BASE_URL =
   import.meta.env.VITE_API_BASE_URL?.replace(/\/+$/, '') || 'http://localhost:3001'
 const TRANSACTIONS_ENDPOINT = `${API_BASE_URL}/transactions`
+const BUDGETS_ENDPOINT = `${API_BASE_URL}/budgets`
 
 /**
  * Parses error response or returns a fallback HTTP error message.
@@ -64,5 +65,26 @@ export async function deleteTransaction(id) {
   })
   await handleResponse(response, 'Failed to delete transaction')
   return id
+}
+
+/**
+ * Fetch monthly category budgets from json-server.
+ */
+export async function getCategoryBudgets() {
+  const response = await fetch(BUDGETS_ENDPOINT)
+  const data = await handleResponse(response, 'Failed to fetch category budgets')
+  return data && typeof data === 'object' ? data : {}
+}
+
+/**
+ * Update monthly category budgets on json-server (PATCH).
+ */
+export async function updateCategoryBudgets(updatedBudgets) {
+  const response = await fetch(BUDGETS_ENDPOINT, {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(updatedBudgets),
+  })
+  return handleResponse(response, 'Failed to update category budgets')
 }
 

@@ -55,5 +55,11 @@
       "description": "Weekend cinema tickets and snacks"
     }
   ],
-  "$schema": "./node_modules/json-server/schema.json"
+  "budgets": {
+    "Food": 8000,
+    "Transport": 3000,
+    "Shopping": 5000,
+    "Entertainment": 3000,
+    "Bills": 20000
+  }
 }

@@ -17,6 +17,19 @@ import {
   selectOperationStatus,
   selectOperationError,
 } from '../../redux/transactionsSlice'
+import {
+  getCategoryBudgets,
+  updateCategoryBudgets,
+} from '../services/transactionAPI'
+import {
+  analyseAllTransactionsWithAI,
+  analyseTransactionWithAI,
+  explainUnusualSpendingWithAI,
+} from '../services/aiAPI'
+import {
+  detectUnusualSpending,
+  calculateBudgetImpact,
+} from '../utils/transactionInsights'
 import '../styles/theme1.css'
 import '../styles/txnpage1.css'
 
@@ -114,6 +127,24 @@ export default function Transactions1() {
   // null = drawer is closed. Set to a transaction object to open it.
   const [selectedTxn, setSelectedTxn] = useState(null)
 
+  // ── Category Budgets & AI Insights state ──────────────────────
+  const [categoryBudgets, setCategoryBudgets] = useState({})
+  const [showBudgetModal, setShowBudgetModal] = useState(false)
+  const [budgetForm, setBudgetForm] = useState({})
+  const [budgetSaving, setBudgetSaving] = useState(false)
+
+  const [aiAnalysis, setAiAnalysis] = useState('')
+  const [aiLoading, setAiLoading] = useState(false)
+  const [aiError, setAiError] = useState('')
+
+  const [unusualAiText, setUnusualAiText] = useState('')
+  const [unusualAiLoading, setUnusualAiLoading] = useState(false)
+  const [unusualAiError, setUnusualAiError] = useState('')
+
+  const [overallAiAnalysis, setOverallAiAnalysis] = useState('')
+  const [overallAiLoading, setOverallAiLoading] = useState(false)
+  const [overallAiError, setOverallAiError] = useState('')
+
   // ── Export modal state ────────────────────────────────────────────
   const [showExportModal, setShowExportModal] = useState(false)
   const [exportForm, setExportForm] = useState(EXPORT_FORM_DEFAULT)
@@ -122,10 +153,26 @@ export default function Transactions1() {
   const [exportSuccess, setExportSuccess] = useState('')
 
 
-  // Fetch transactions from json-server REST API on mount
+  // Fetch transactions and category budgets from json-server REST API on mount
   useEffect(() => {
     dispatch(fetchTransactions())
+    getCategoryBudgets()
+      .then((data) => setCategoryBudgets(data))
+      .catch(() => {
+        // Gracefully handle missing budgets endpoint
+        setCategoryBudgets({})
+      })
   }, [dispatch])
+
+  // Reset AI insight state whenever the user opens a different transaction
+  useEffect(() => {
+    setAiAnalysis('')
+    setAiError('')
+    setAiLoading(false)
+    setUnusualAiText('')
+    setUnusualAiError('')
+    setUnusualAiLoading(false)
+  }, [selectedTxn?.id])
 
 
 
@@ -379,6 +426,124 @@ export default function Transactions1() {
       setItemToDelete(null)
     } catch {
       // Error state is stored in Redux (operationError) and displayed in the UI banner
+    }
+  }
+
+  // ── Overall AI Analysis handler (for all transactions) ────────
+  async function handleAnalyseAllTransactions() {
+    if (overallAiLoading || transactions.length === 0) return
+    setOverallAiLoading(true)
+    setOverallAiError('')
+    setOverallAiAnalysis('')
+
+    const categoryBreakdown = {}
+    const unusualItems = []
+    transactions.forEach((txn) => {
+      if (txn.type === 'expense') {
+        const cat = txn.category || 'Other'
+        categoryBreakdown[cat] = (categoryBreakdown[cat] || 0) + Number(txn.amount || 0)
+        const unusual = detectUnusualSpending(txn, transactions)
+        if (unusual.isUnusual) {
+          unusualItems.push(`${txn.title} (₹${txn.amount} in ${cat})`)
+        }
+      }
+    })
+
+    const budgetWarnings = []
+    Object.entries(categoryBreakdown).forEach(([cat, spent]) => {
+      const budget = Number(categoryBudgets?.[cat])
+      if (budget > 0 && spent >= budget * 0.8) {
+        const pct = Math.round((spent / budget) * 100)
+        budgetWarnings.push(`${cat}: ${pct}% of ₹${budget} budget used`)
+      }
+    })
+
+    try {
+      const result = await analyseAllTransactionsWithAI({
+        totalIncome,
+        totalExpense,
+        balance,
+        transactionCount: transactions.length,
+        categoryBreakdown,
+        unusualItems,
+        budgetWarnings,
+      })
+      setOverallAiAnalysis(result)
+    } catch (err) {
+      setOverallAiError(err.message || 'Could not analyse transactions.')
+    } finally {
+      setOverallAiLoading(false)
+    }
+  }
+
+  // ── AI Analyse handler (for selected transaction in drawer) ───
+  async function handleAnalyseTransaction() {
+    if (!selectedTxn || aiLoading) return
+    setAiLoading(true)
+    setAiError('')
+    setAiAnalysis('')
+
+    const unusual = detectUnusualSpending(selectedTxn, transactions)
+    try {
+      const result = await analyseTransactionWithAI({
+        transaction: selectedTxn,
+        totalMonthlyExpense: totalExpense,
+        categoryAverage: unusual.categoryAverage || null,
+        unusualMessage: unusual.message || null,
+      })
+      setAiAnalysis(result)
+    } catch (err) {
+      setAiError(err.message || 'Could not analyse transaction.')
+    } finally {
+      setAiLoading(false)
+    }
+  }
+
+  // ── AI Unusual Pattern Explanation handler ────────────────────
+  async function handleExplainUnusual(unusualInfo) {
+    if (!selectedTxn || unusualAiLoading) return
+    setUnusualAiLoading(true)
+    setUnusualAiError('')
+    try {
+      const explanation = await explainUnusualSpendingWithAI({
+        transaction: selectedTxn,
+        categoryAverage: unusualInfo.categoryAverage,
+        ratio: unusualInfo.ratio,
+      })
+      setUnusualAiText(explanation)
+    } catch (err) {
+      setUnusualAiError(err.message || 'Could not generate explanation.')
+    } finally {
+      setUnusualAiLoading(false)
+    }
+  }
+
+  // ── Category Budget Modal handlers ────────────────────────────
+  function openBudgetModal() {
+    const initial = {}
+    CATEGORIES.filter((c) => c !== 'Salary').forEach((cat) => {
+      initial[cat] = categoryBudgets[cat] ? String(categoryBudgets[cat]) : ''
+    })
+    setBudgetForm(initial)
+    setShowBudgetModal(true)
+  }
+
+  async function handleSaveBudgets(e) {
+    e.preventDefault()
+    setBudgetSaving(true)
+    const cleaned = {}
+    Object.entries(budgetForm).forEach(([cat, val]) => {
+      const num = Number(val)
+      cleaned[cat] = val !== '' && !Number.isNaN(num) && num > 0 ? num : 0
+    })
+    try {
+      const saved = await updateCategoryBudgets(cleaned)
+      setCategoryBudgets(saved)
+      setShowBudgetModal(false)
+    } catch {
+      // Keep modal open if save fails
+    } finally {
+      setBudgetSaving(false)
     }
   }
 
@@ -723,6 +888,21 @@ export default function Transactions1() {
         <div className="t1-header-actions">
           <button
             className="t1-btn-export"
+            onClick={handleAnalyseAllTransactions}
+            disabled={overallAiLoading || transactions.length === 0}
+            aria-label="Analyse all transactions with AI"
+          >
+            {overallAiLoading ? '✨ Analysing…' : '✨ AI Insights'}
+          </button>
+          <button
+            className="t1-btn-export"
+            onClick={openBudgetModal}
+            aria-label="Manage category budgets"
+          >
+            Budgets
+          </button>
+          <button
+            className="t1-btn-export"
             onClick={openExportModal}
             aria-label="Export transactions"
           >
@@ -850,6 +1030,35 @@ export default function Transactions1() {
         </div>
       )}
 
+      {/* ── Overall AI Spending Analysis Card ── */}
+      {(overallAiLoading || overallAiError || overallAiAnalysis) && (
+        <div className="t1-ai-result" style={{ marginTop: 0, marginBottom: '18px' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px' }}>
+            <p className="t1-insight-card__title" style={{ margin: 0 }}>✨ Overall AI Spending Insights</p>
+            <button
+              type="button"
+              className="t1-btn-edit"
+              onClick={() => { setOverallAiAnalysis(''); setOverallAiError('') }}
+            >
+              Close
+            </button>
+          </div>
+          {overallAiLoading && (
+            <p className="t1-insight-card__text">Analysing your {transactions.length} transactions with Gemini…</p>
+          )}
+          {overallAiError && (
+            <p className="t1-form-error" role="alert" style={{ margin: 0 }}>⚠ {overallAiError}</p>
+          )}
+          {overallAiAnalysis && (
+            <div className="t1-ai-result__body">
+              {overallAiAnalysis.split('\n').filter(Boolean).map((line, i) => (
+                <p key={i}>{line}</p>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
+
       {/*  Transaction list (loading, error, or empty state)  */}
       {loading ? (
 
@@ -908,7 +1117,9 @@ export default function Transactions1() {
 
         /* ── Case 3: render the filtered + sorted list with map() ── */
         <div className="t1-list">
-          {displayedTransactions.map((txn, index) => (
+          {displayedTransactions.map((txn, index) => {
+            const unusualInfo = detectUnusualSpending(txn, transactions)
+            return (
             <div
               key={txn.id}
               className={`t1-item t1-item--${txn.type}`}
@@ -935,6 +1146,11 @@ export default function Transactions1() {
 
               {/* Right side: amount, type badge, action buttons */}
               <div className="t1-item__right">
+                {unusualInfo.isUnusual && (
+                  <span className="t1-unusual-badge" title={unusualInfo.message}>
+                    ⚠ Unusual
+                  </span>
+                )}
                 <span className={`t1-item__amount t1-item__amount--${txn.type}`}>
                   {txn.type === 'income' ? '+' : '−'}{formatCurrency(txn.amount)}
                 </span>
@@ -979,7 +1195,8 @@ export default function Transactions1() {
               </div>
 
             </div>
-          ))}
+            )
+          })}
         </div>
       )}
 
@@ -1253,8 +1470,110 @@ export default function Transactions1() {
                 </button>
               </div>
 
+              {/* ── Spending Impact & Unusual Spending (pure JS calculations) ── */}
+              {selectedTxn.type === 'expense' && (() => {
+                const impact = calculateBudgetImpact(selectedTxn, transactions, categoryBudgets)
+                const unusual = detectUnusualSpending(selectedTxn, transactions)
+
+                return (
+                  <div className="t1-insights-stack">
+                    {impact.message && (
+                      <div className={`t1-insight-card ${impact.exceeded ? 't1-insight-card--warn' : ''}`}>
+                        <p className="t1-insight-card__title">📊 Budget Impact</p>
+                        <p className="t1-insight-card__text">{impact.message}</p>
+                      </div>
+                    )}
+
+                    {unusual.isUnusual && (
+                      <div className="t1-insight-card t1-insight-card--warn">
+                        <p className="t1-insight-card__title">⚠ Unusual Spending Detected</p>
+                        <p className="t1-insight-card__text">{unusual.message}</p>
+                        {!unusualAiText && (
+                          <button
+                            type="button"
+                            className="t1-btn-ai-inline"
+                            onClick={() => handleExplainUnusual(unusual)}
+                            disabled={unusualAiLoading}
+                          >
+                            {unusualAiLoading ? 'Explaining…' : '✨ Explain Pattern with AI'}
+                          </button>
+                        )}
+                        {unusualAiError && (
+                          <p className="t1-insight-card__error">{unusualAiError}</p>
+                        )}
+                        {unusualAiText && (
+                          <p className="t1-insight-card__ai">{unusualAiText}</p>
+                        )}
+                      </div>
+                    )}
+                  </div>
+                )
+              })()}
+
+              {/* ── AI Transaction Analysis (Gemini API) ── */}
+              <div className="t1-ai-section">
+                <button
+                  type="button"
+                  className="t1-btn-ai"
+                  onClick={handleAnalyseTransaction}
+                  disabled={aiLoading}
+                >
+                  {aiLoading ? 'Analysing with Gemini…' : '✨ AI Analyse Transaction'}
+                </button>
+
+                {aiError && (
+                  <p className="t1-form-error" role="alert" style={{ marginTop: '10px' }}>
+                    ⚠ {aiError}
+                  </p>
+                )}
+
+                {aiAnalysis && (
+                  <div className="t1-ai-result">
+                    <p className="t1-insight-card__title">✨ Gemini Transaction Insight</p>
+                    <div className="t1-ai-result__body">
+                      {aiAnalysis.split('\n').filter(Boolean).map((line, i) => (
+                        <p key={i}>{line}</p>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </div>
+
             </div>
           </aside>
+        </div>
+      )}
+
+      {/* ── Category Budgets Modal ─────────────────────────────────────────── */}
+      {showBudgetModal && (
+        <div className="t1-overlay" onClick={() => setShowBudgetModal(false)} role="dialog" aria-modal="true" aria-label="Monthly Category Budgets">
+          <div className="t1-modal" onClick={(e) => e.stopPropagation()}>
+            <div className="t1-modal__header">
+              <h2>Monthly Category Budgets (₹)</h2>
+              <button className="t1-modal__close" onClick={() => setShowBudgetModal(false)} aria-label="Close">✕</button>
+            </div>
+            <form onSubmit={handleSaveBudgets}>
+              {CATEGORIES.filter((c) => c !== 'Salary').map((cat) => (
+                <div className="t1-field" key={cat}>
+                  <label htmlFor={`budget-${cat}`}>{CATEGORY_ICONS[cat] || '📦'} {cat}</label>
+                  <input
+                    id={`budget-${cat}`}
+                    type="number"
+                    min="0"
+                    placeholder="No budget set"
+                    value={budgetForm[cat] || ''}
+                    onChange={(e) => setBudgetForm((prev) => ({ ...prev, [cat]: e.target.value }))}
+                  />
+                </div>
+              ))}
+              <div className="t1-form-actions">
+                <button type="button" className="t1-btn-cancel" onClick={() => setShowBudgetModal(false)}>Cancel</button>
+                <button type="submit" className="t1-btn-submit" disabled={budgetSaving}>
+                  {budgetSaving ? 'Saving…' : 'Save Budgets'}
+                </button>
+              </div>
+            </form>
+          </div>
         </div>
       )}
 
