@@ -243,6 +243,25 @@
   box-shadow: 0 0 0 3px var(--m1-accent-glow);
 }
 
+.m2-profile-input--error,
+.m2-profile-select--error {
+  border-color: var(--m1-expense);
+  box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.16);
+}
+
+.m2-profile-input--error:focus,
+.m2-profile-select--error:focus {
+  border-color: var(--m1-expense);
+  box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.24);
+}
+
+.m2-profile-field-error {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--m1-expense);
+  line-height: 1.4;
+}
+
 .m2-profile-select option {
   background-color: var(--m1-bg-surface, #0f1120);
   color: var(--m1-text-primary, #e8eaf6);
