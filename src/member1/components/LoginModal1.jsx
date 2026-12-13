@@ -29,7 +29,6 @@ export default function LoginModal1({ onLogin }) {
 
         {step === 'welcome' ? (
           <div className="m1-modal__welcome">
-            <div className="m1-modal__welcome-icon">🎉</div>
             <h2 className="m1-modal__welcome-title">Welcome, {name}!</h2>
             <p className="m1-modal__welcome-sub">Taking you to your dashboard…</p>
           </div>
@@ -38,7 +37,6 @@ export default function LoginModal1({ onLogin }) {
             {/* Header */}
             <div className="m1-modal__header">
               <div className="m1-modal__logo">
-                <span className="m1-modal__logo-icon">💸</span>
                 <span className="m1-modal__logo-text">FiscalFlow AI</span>
               </div>
               <h1 className="m1-modal__title">Sign in to your account</h1>
@@ -49,14 +47,13 @@ export default function LoginModal1({ onLogin }) {
             <form className="m1-modal__form" onSubmit={handleSubmit} noValidate>
               {error && (
                 <div className="m1-modal__error" role="alert">
-                  ⚠️ {error}
+                  {error}
                 </div>
               )}
 
               <div className="m1-modal__field">
                 <label htmlFor="m1-login-name" className="m1-modal__label">Full Name</label>
                 <div className="m1-modal__input-wrap">
-                  <span className="m1-modal__input-icon">👤</span>
                   <input
                     id="m1-login-name"
                     type="text"
@@ -73,7 +70,6 @@ export default function LoginModal1({ onLogin }) {
               <div className="m1-modal__field">
                 <label htmlFor="m1-login-email" className="m1-modal__label">Email Address</label>
                 <div className="m1-modal__input-wrap">
-                  <span className="m1-modal__input-icon">✉️</span>
                   <input
                     id="m1-login-email"
                     type="email"
@@ -89,7 +85,6 @@ export default function LoginModal1({ onLogin }) {
               <div className="m1-modal__field">
                 <label htmlFor="m1-login-password" className="m1-modal__label">Password</label>
                 <div className="m1-modal__input-wrap">
-                  <span className="m1-modal__input-icon">🔒</span>
                   <input
                     id="m1-login-password"
                     type="password"

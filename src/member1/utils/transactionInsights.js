@@ -113,3 +113,60 @@ export function calculateBudgetImpact(transaction, allTransactions = [], categor
   }
 }
 
+
+/**
+ * 3. Category-wise Spending Breakdown (for Pie Chart)
+ * Returns unique YYYY-MM months that have at least one expense transaction, sorted newest first.
+ */
+export function getAvailableExpenseMonths(transactions = []) {
+  const monthSet = new Set()
+  transactions.forEach((txn) => {
+    if (txn && txn.type === 'expense' && typeof txn.date === 'string' && txn.date.length >= 7) {
+      monthSet.add(txn.date.slice(0, 7))
+    }
+  })
+
+  return Array.from(monthSet)
+    .sort((a, b) => b.localeCompare(a))
+    .map((ym) => {
+      const [year, month] = ym.split('-')
+      const label = new Date(Number(year), Number(month) - 1, 1).toLocaleDateString('en-IN', {
+        month: 'long',
+        year: 'numeric',
+      })
+      return { value: ym, label }
+    })
+}
+
+/**
+ * Groups expense transactions by existing category for the selected month ('all' or 'YYYY-MM').
+ * Income transactions are excluded.
+ */
+export function getCategorySpendingBreakdown(transactions = [], selectedMonth = 'all') {
+  const totalsByCategory = {}
+  let totalExpenditure = 0
+
+  transactions.forEach((txn) => {
+    if (!txn || txn.type !== 'expense') return
+    if (selectedMonth !== 'all' && String(txn.date || '').slice(0, 7) !== selectedMonth) {
+      return
+    }
+
+    const category = txn.category || 'Other'
+    const amount = Number(txn.amount || 0)
+    if (amount <= 0 || Number.isNaN(amount)) return
+
+    totalsByCategory[category] = (totalsByCategory[category] || 0) + amount
+    totalExpenditure += amount
+  })
+
+  const items = Object.entries(totalsByCategory)
+    .map(([name, value]) => ({
+      name,
+      value,
+      percent: totalExpenditure > 0 ? Math.round((value / totalExpenditure) * 100) : 0,
+    }))
+    .sort((a, b) => b.value - a.value)
+
+  return { totalExpenditure, items }
+}

@@ -1372,3 +1372,130 @@
   line-height: 1.45;
   color: var(--m1-text-secondary);
 }
+
+/* ── Category-wise Spending Pie Chart Card ─────────────────────────── */
+.t1-chart-card {
+  padding: 18px 20px;
+  border-radius: 14px;
+  background: var(--m1-surface);
+  border: 1px solid var(--m1-border);
+}
+
+.t1-chart-card__header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+
+.t1-chart-card__title {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--m1-text);
+}
+
+.t1-chart-card__sub {
+  margin: 4px 0 0;
+  font-size: 13px;
+  color: var(--m1-text-secondary);
+}
+
+.t1-chart-card__empty {
+  margin: 12px 0 4px;
+  font-size: 13px;
+  color: var(--m1-text-secondary);
+}
+
+.t1-chart-card__body {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+}
+
+.t1-chart-card__pie {
+  width: 210px;
+  flex-shrink: 0;
+}
+
+.t1-chart-legend {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.t1-chart-legend__item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  font-size: 13px;
+  color: var(--m1-text);
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.02);
+  border: 1px solid var(--m1-border);
+}
+
+.t1-chart-legend__left {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.t1-chart-legend__dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.t1-chart-legend__right {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.t1-chart-legend__pct {
+  min-width: 36px;
+  text-align: right;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--m1-text-secondary);
+}
+
+@media (max-width: 640px) {
+  .t1-chart-card__body {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .t1-chart-card__pie {
+    width: 100%;
+  }
+}
+
+/* ── Subtle category badge in transaction list rows ───────────────── */
+.t1-item__meta--row {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.t1-category-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--m1-text-secondary);
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--m1-border);
+}
