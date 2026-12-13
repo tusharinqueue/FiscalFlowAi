@@ -6,13 +6,39 @@ import { useSelector, useDispatch } from 'react-redux'
 import jsPDF from 'jspdf'
 import autoTable from 'jspdf-autotable'
 import {
+  PieChart,
+  Pie,
+  Cell,
+  Tooltip,
+  ResponsiveContainer,
+} from 'recharts'
+import {
+  fetchTransactions,
   addTransaction,
-  editTransaction,
+  updateTransaction,
   deleteTransaction,
-  setTransactions,
-  loadTransactionsFromStorage,
-  STORAGE_KEY,
+  clearOperationStatus,
+  selectTransactions,
+  selectTransactionsLoading,
+  selectTransactionsError,
+  selectOperationStatus,
+  selectOperationError,
 } from '../../redux/transactionsSlice'
+import {
+  getCategoryBudgets,
+  updateCategoryBudgets,
+} from '../services/transactionAPI'
+import {
+  analyseAllTransactionsWithAI,
+  analyseTransactionWithAI,
+  explainUnusualSpendingWithAI,
+} from '../services/aiAPI'
+import {
+  detectUnusualSpending,
+  calculateBudgetImpact,
+  getAvailableExpenseMonths,
+  getCategorySpendingBreakdown,
+} from '../utils/transactionInsights'
 import '../styles/theme1.css'
 import '../styles/txnpage1.css'
 
@@ -41,15 +67,25 @@ const EMPTY_FORM = {
   description: ''
 }
 
-// Category icon map – matches what the Dashboard uses
+// Category abbreviation map – matches what the Dashboard uses
 const CATEGORY_ICONS = {
-  Food: '🍔',
-  Transport: '🚗',
-  Shopping: '🛍️',
-  Entertainment: '🎬',
-  Bills: '📋',
-  Salary: '💼',
-  Other: '📦',
+  Food: 'F',
+  Transport: 'T',
+  Shopping: 'S',
+  Entertainment: 'E',
+  Bills: 'B',
+  Salary: 'Sa',
+  Other: 'O',
+}
+
+// Consistent colors for the Category-wise Spending pie chart
+const CATEGORY_CHART_COLORS = {
+  Food: '#f59e0b',
+  Transport: '#3b82f6',
+  Shopping: '#ec4899',
+  Entertainment: '#8b5cf6',
+  Bills: '#ef4444',
+  Other: '#10b981',
 }
 
 
@@ -68,7 +104,12 @@ export default function Transactions1() {
 
   // Redux hooks: dispatch for sending actions, useSelector for accessing Redux state
   const dispatch = useDispatch()
-  const transactions = useSelector((state) => state.transactions.items)
+  const transactions = useSelector(selectTransactions)
+  const loading = useSelector(selectTransactionsLoading)
+  const error = useSelector(selectTransactionsError)
+  const operationStatus = useSelector(selectOperationStatus)
+  const operationError = useSelector(selectOperationError)
+  const isMutating = operationStatus === 'pending'
 
   // showModal: true = the Add/Edit form is visible, false = it is hidden
   const [showModal, setShowModal] = useState(false)
@@ -105,6 +146,27 @@ export default function Transactions1() {
   // null = drawer is closed. Set to a transaction object to open it.
   const [selectedTxn, setSelectedTxn] = useState(null)
 
+  // ── Category Budgets & AI Insights state ──────────────────────
+  const [categoryBudgets, setCategoryBudgets] = useState({})
+  const [showBudgetModal, setShowBudgetModal] = useState(false)
+  const [budgetForm, setBudgetForm] = useState({})
+  const [budgetSaving, setBudgetSaving] = useState(false)
+
+  const [aiAnalysis, setAiAnalysis] = useState('')
+  const [aiLoading, setAiLoading] = useState(false)
+  const [aiError, setAiError] = useState('')
+
+  const [unusualAiText, setUnusualAiText] = useState('')
+  const [unusualAiLoading, setUnusualAiLoading] = useState(false)
+  const [unusualAiError, setUnusualAiError] = useState('')
+
+  const [overallAiAnalysis, setOverallAiAnalysis] = useState('')
+  const [overallAiLoading, setOverallAiLoading] = useState(false)
+  const [overallAiError, setOverallAiError] = useState('')
+
+  // Month filter for the Category-wise Spending pie chart ('all' or 'YYYY-MM')
+  const [chartMonth, setChartMonth] = useState('all')
+
   // ── Export modal state ────────────────────────────────────────────
   const [showExportModal, setShowExportModal] = useState(false)
   const [exportForm, setExportForm] = useState(EXPORT_FORM_DEFAULT)
@@ -113,18 +175,26 @@ export default function Transactions1() {
   const [exportSuccess, setExportSuccess] = useState('')
 
 
-  // Synchronize Redux state with localStorage when the component mounts
-  // (In case other pages like Subscriptions added or modified transactions in localStorage)
+  // Fetch transactions and category budgets from json-server REST API on mount
   useEffect(() => {
-    const saved = loadTransactionsFromStorage()
-    dispatch(setTransactions(saved))
+    dispatch(fetchTransactions())
+    getCategoryBudgets()
+      .then((data) => setCategoryBudgets(data))
+      .catch(() => {
+        // Gracefully handle missing budgets endpoint
+        setCategoryBudgets({})
+      })
   }, [dispatch])
 
-  // Redux store.subscribe in store.js automatically persists all changes to localStorage.
-  // This effect serves as an additional synchronization guarantee with localStorage.
+  // Reset AI insight state whenever the user opens a different transaction
   useEffect(() => {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(transactions))
-  }, [transactions])
+    setAiAnalysis('')
+    setAiError('')
+    setAiLoading(false)
+    setUnusualAiText('')
+    setUnusualAiError('')
+    setUnusualAiLoading(false)
+  }, [selectedTxn?.id])
 
 
 
@@ -155,6 +225,13 @@ export default function Transactions1() {
 
   // Balance = income minus expenses
   const balance = totalIncome - totalExpense
+
+  // ── Category-wise Spending Breakdown (pure JS for Recharts) ───
+  const availableExpenseMonths = getAvailableExpenseMonths(transactions)
+  const {
+    totalExpenditure: chartTotalExpenditure,
+    items: categoryChartData,
+  } = getCategorySpendingBreakdown(transactions, chartMonth)
 
   // ── Derived: filtered + sorted transactions ───────────────────
   // We NEVER store these in state – they are computed fresh on every render.
@@ -309,7 +386,7 @@ export default function Transactions1() {
 
 
   // ── Submit Handler (Controlled Form Submission & Validation) ──
-  function handleSubmit(e) {
+  async function handleSubmit(e) {
     e.preventDefault() // 1. Stop default browser page reload
 
     // 2. Validate all fields
@@ -333,35 +410,36 @@ export default function Transactions1() {
     setErrors({})
     setFormError('')
 
-    // 4. Dispatch to Redux store
-    if (editingId) {
-      // EDIT MODE: dispatch editTransaction action to Redux store
-      dispatch(
-        editTransaction({
-          id: editingId,
+    // 4. Dispatch async thunk to REST API via Redux store
+    try {
+      if (editingId) {
+        await dispatch(
+          updateTransaction({
+            id: editingId,
+            title: form.title.trim(),
+            amount: parseFloat(form.amount),
+            type: form.type,
+            category: form.category,
+            date: form.date,
+            description: form.description.trim(),
+          })
+        ).unwrap()
+      } else {
+        const newTransaction = {
           title: form.title.trim(),
           amount: parseFloat(form.amount),
           type: form.type,
           category: form.category,
           date: form.date,
           description: form.description.trim(),
-        })
-      )
-    } else {
-      // ADD MODE: create new transaction and dispatch addTransaction action to Redux store
-      const newTransaction = {
-        id: Date.now().toString(),
-        title: form.title.trim(),
-        amount: parseFloat(form.amount),
-        type: form.type,
-        category: form.category,
-        date: form.date,
-        description: form.description.trim(),
+        }
+        await dispatch(addTransaction(newTransaction)).unwrap()
       }
-      dispatch(addTransaction(newTransaction))
-    }
 
-    closeModal() // Close modal and reset form
+      closeModal() // Close modal and reset form only after API succeeds
+    } catch (err) {
+      setFormError(typeof err === 'string' ? err : err?.message || 'Operation failed. Please try again.')
+    }
   }
 
 
@@ -371,9 +449,131 @@ export default function Transactions1() {
   // blocked by browser preview environments.
   const [itemToDelete, setItemToDelete] = useState(null)
 
-  function confirmDelete(id) {
-    dispatch(deleteTransaction(id))
-    setItemToDelete(null)
+  async function confirmDelete(id) {
+    try {
+      await dispatch(deleteTransaction(id)).unwrap()
+      setItemToDelete(null)
+    } catch {
+      // Error state is stored in Redux (operationError) and displayed in the UI banner
+    }
+  }
+
+  // ── Overall AI Analysis handler (for all transactions) ────────
+  async function handleAnalyseAllTransactions() {
+    if (overallAiLoading || transactions.length === 0) return
+    setOverallAiLoading(true)
+    setOverallAiError('')
+    setOverallAiAnalysis('')
+
+    const categoryBreakdown = {}
+    const unusualItems = []
+    transactions.forEach((txn) => {
+      if (txn.type === 'expense') {
+        const cat = txn.category || 'Other'
+        categoryBreakdown[cat] = (categoryBreakdown[cat] || 0) + Number(txn.amount || 0)
+        const unusual = detectUnusualSpending(txn, transactions)
+        if (unusual.isUnusual) {
+          unusualItems.push(`${txn.title} (₹${txn.amount} in ${cat})`)
+        }
+      }
+    })
+
+    const budgetWarnings = []
+    Object.entries(categoryBreakdown).forEach(([cat, spent]) => {
+      const budget = Number(categoryBudgets?.[cat])
+      if (budget > 0 && spent >= budget * 0.8) {
+        const pct = Math.round((spent / budget) * 100)
+        budgetWarnings.push(`${cat}: ${pct}% of ₹${budget} budget used`)
+      }
+    })
+
+    try {
+      const result = await analyseAllTransactionsWithAI({
+        totalIncome,
+        totalExpense,
+        balance,
+        transactionCount: transactions.length,
+        categoryBreakdown,
+        unusualItems,
+        budgetWarnings,
+      })
+      setOverallAiAnalysis(result)
+    } catch (err) {
+      setOverallAiError(err.message || 'Could not analyse transactions.')
+    } finally {
+      setOverallAiLoading(false)
+    }
+  }
+
+  // ── AI Analyse handler (for selected transaction in drawer) ───
+  async function handleAnalyseTransaction() {
+    if (!selectedTxn || aiLoading) return
+    setAiLoading(true)
+    setAiError('')
+    setAiAnalysis('')
+
+    const unusual = detectUnusualSpending(selectedTxn, transactions)
+    try {
+      const result = await analyseTransactionWithAI({
+        transaction: selectedTxn,
+        totalMonthlyExpense: totalExpense,
+        categoryAverage: unusual.categoryAverage || null,
+        unusualMessage: unusual.message || null,
+      })
+      setAiAnalysis(result)
+    } catch (err) {
+      setAiError(err.message || 'Could not analyse transaction.')
+    } finally {
+      setAiLoading(false)
+    }
+  }
+
+  // ── AI Unusual Pattern Explanation handler ────────────────────
+  async function handleExplainUnusual(unusualInfo) {
+    if (!selectedTxn || unusualAiLoading) return
+    setUnusualAiLoading(true)
+    setUnusualAiError('')
+    try {
+      const explanation = await explainUnusualSpendingWithAI({
+        transaction: selectedTxn,
+        categoryAverage: unusualInfo.categoryAverage,
+        ratio: unusualInfo.ratio,
+      })
+      setUnusualAiText(explanation)
+    } catch (err) {
+      setUnusualAiError(err.message || 'Could not generate explanation.')
+    } finally {
+      setUnusualAiLoading(false)
+    }
+  }
+
+  // ── Category Budget Modal handlers ────────────────────────────
+  function openBudgetModal() {
+    const initial = {}
+    CATEGORIES.filter((c) => c !== 'Salary').forEach((cat) => {
+      initial[cat] = categoryBudgets[cat] ? String(categoryBudgets[cat]) : ''
+    })
+    setBudgetForm(initial)
+    setShowBudgetModal(true)
+  }
+
+  async function handleSaveBudgets(e) {
+    e.preventDefault()
+    setBudgetSaving(true)
+    const cleaned = {}
+    Object.entries(budgetForm).forEach(([cat, val]) => {
+      const num = Number(val)
+      cleaned[cat] = val !== '' && !Number.isNaN(num) && num > 0 ? num : 0
+    })
+    try {
+      const saved = await updateCategoryBudgets(cleaned)
+      setCategoryBudgets(saved)
+      setShowBudgetModal(false)
+    } catch {
+      // Keep modal open if save fails
+    } finally {
+      setBudgetSaving(false)
+    }
   }
 
 
@@ -717,6 +917,21 @@ export default function Transactions1() {
         <div className="t1-header-actions">
           <button
             className="t1-btn-export"
+            onClick={handleAnalyseAllTransactions}
+            disabled={overallAiLoading || transactions.length === 0}
+            aria-label="Analyse all transactions with AI"
+          >
+            {overallAiLoading ? 'Analysing…' : 'AI Insights'}
+          </button>
+          <button
+            className="t1-btn-export"
+            onClick={openBudgetModal}
+            aria-label="Manage category budgets"
+          >
+            Budgets
+          </button>
+          <button
+            className="t1-btn-export"
             onClick={openExportModal}
             aria-label="Export transactions"
           >
@@ -830,12 +1045,162 @@ export default function Transactions1() {
 
       </div>
 
-      {/*  Transaction list (or empty state)  */}
-      {transactions.length === 0 ? (
+      {/* ── Operation error notification (e.g. failed delete/update/add) ── */}
+      {operationError && !showModal && (
+        <div className="t1-form-error" role="alert" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
+          <span>{operationError}</span>
+          <button
+            type="button"
+            className="t1-btn-edit"
+            onClick={() => dispatch(clearOperationStatus())}
+          >
+            Dismiss
+          </button>
+        </div>
+      )}
+
+      {/* ── Category-wise Spending Breakdown (Pie Chart) ── */}
+      {transactions.length > 0 && (
+        <section className="t1-chart-card" aria-label="Category-wise spending breakdown">
+          <div className="t1-chart-card__header">
+            <div>
+              <h2 className="t1-chart-card__title">Category-wise Spending</h2>
+              <p className="t1-chart-card__sub">
+                Total Expenditure: <strong>{formatCurrency(chartTotalExpenditure)}</strong>
+              </p>
+            </div>
+            <div className="t1-sort-wrap">
+              <label htmlFor="t1-chart-month" className="t1-visually-hidden">Filter chart by month</label>
+              <select
+                id="t1-chart-month"
+                className="t1-sort-select"
+                value={chartMonth}
+                onChange={(e) => setChartMonth(e.target.value)}
+              >
+                <option value="all">All Months</option>
+                {availableExpenseMonths.map((m) => (
+                  <option key={m.value} value={m.value}>{m.label}</option>
+                ))}
+              </select>
+            </div>
+          </div>
+
+          {categoryChartData.length === 0 ? (
+            <p className="t1-chart-card__empty">No expense transactions for this period.</p>
+          ) : (
+            <div className="t1-chart-card__body">
+              <div className="t1-chart-card__pie">
+                <ResponsiveContainer width="100%" height={190}>
+                  <PieChart>
+                    <Pie
+                      data={categoryChartData}
+                      dataKey="value"
+                      nameKey="name"
+                      cx="50%"
+                      cy="50%"
+                      innerRadius={45}
+                      outerRadius={75}
+                      paddingAngle={3}
+                    >
+                      {categoryChartData.map((entry) => (
+                        <Cell
+                          key={entry.name}
+                          fill={CATEGORY_CHART_COLORS[entry.name] || '#64748b'}
+                        />
+                      ))}
+                    </Pie>
+                    <Tooltip
+                      formatter={(value) => formatCurrency(value)}
+                      contentStyle={{
+                        backgroundColor: 'var(--m1-surface, #1e1b2e)',
+                        border: '1px solid var(--m1-border, rgba(255,255,255,0.12))',
+                        borderRadius: '8px',
+                        color: 'var(--m1-text, #f8fafc)',
+                        fontSize: '12px',
+                      }}
+                    />
+                  </PieChart>
+                </ResponsiveContainer>
+              </div>
+
+              <ul className="t1-chart-legend">
+                {categoryChartData.map((entry) => (
+                  <li key={entry.name} className="t1-chart-legend__item">
+                    <span className="t1-chart-legend__left">
+                      <span
+                        className="t1-chart-legend__dot"
+                        style={{ backgroundColor: CATEGORY_CHART_COLORS[entry.name] || '#64748b' }}
+                      />
+                      <span>{entry.name}</span>
+                    </span>
+                    <span className="t1-chart-legend__right">
+                      <strong>{formatCurrency(entry.value)}</strong>
+                      <span className="t1-chart-legend__pct">{entry.percent}%</span>
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+        </section>
+      )}
+
+      {/* ── Overall AI Spending Analysis Card ── */}
+      {(overallAiLoading || overallAiError || overallAiAnalysis) && (
+        <div className="t1-ai-result" style={{ marginTop: 0, marginBottom: '18px' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px' }}>
+            <p className="t1-insight-card__title" style={{ margin: 0 }}>Overall AI Spending Insights</p>
+            <button
+              type="button"
+              className="t1-btn-edit"
+              onClick={() => { setOverallAiAnalysis(''); setOverallAiError('') }}
+            >
+              Close
+            </button>
+          </div>
+          {overallAiLoading && (
+            <p className="t1-insight-card__text">Analysing your {transactions.length} transactions with Gemini…</p>
+          )}
+          {overallAiError && (
+            <p className="t1-form-error" role="alert" style={{ margin: 0 }}>{overallAiError}</p>
+          )}
+          {overallAiAnalysis && (
+            <div className="t1-ai-result__body">
+              {overallAiAnalysis.split('\n').filter(Boolean).map((line, i) => (
+                <p key={i}>{line}</p>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
+
+      {/*  Transaction list (loading, error, or empty state)  */}
+      {loading ? (
+
+        <div className="t1-empty" role="status" aria-live="polite">
+          <div className="t1-export-spinner" style={{ width: '28px', height: '28px', margin: '0 auto 12px' }} />
+          <p className="t1-empty__title">Loading transactions…</p>
+          <p className="t1-empty__sub">Fetching your records from the server.</p>
+        </div>
+
+      ) : error ? (
+
+        <div className="t1-empty" role="alert">
+          <p className="t1-empty__title">Could not load transactions</p>
+          <p className="t1-empty__sub">{error}</p>
+          <button
+            type="button"
+            className="t1-btn-clear-filters"
+            onClick={() => dispatch(fetchTransactions())}
+          >
+            Retry
+          </button>
+        </div>
+
+      ) : transactions.length === 0 ? (
 
         /* ── Case 1: user has no transactions at all ── */
         <div className="t1-empty">
-          <div className="t1-empty__icon">📭</div>
           <p className="t1-empty__title">No transactions yet</p>
           <p className="t1-empty__sub">Add your first transaction to start tracking your finances.</p>
         </div>
@@ -844,7 +1209,6 @@ export default function Transactions1() {
 
         /* ── Case 2: transactions exist but none match the current search/filter ── */
         <div className="t1-empty t1-empty--filtered">
-          <div className="t1-empty__icon">🔍</div>
           <p className="t1-empty__title">No transactions found</p>
           {searchQuery.trim() ? (
             <p className="t1-empty__sub">
@@ -865,7 +1229,9 @@ export default function Transactions1() {
 
         /* ── Case 3: render the filtered + sorted list with map() ── */
         <div className="t1-list">
-          {displayedTransactions.map((txn, index) => (
+          {displayedTransactions.map((txn, index) => {
+            const unusualInfo = detectUnusualSpending(txn, transactions)
+            return (
             <div
               key={txn.id}
               className={`t1-item t1-item--${txn.type}`}
@@ -873,15 +1239,13 @@ export default function Transactions1() {
               onClick={() => setSelectedTxn(txn)}
             >
 
-              {/* Left side: category icon bubble + title + meta */}
+              {/* Left side: title + category badge & date + description */}
               <div className="t1-item__left">
-                <div className="t1-item__icon">
-                  {CATEGORY_ICONS[txn.category] || (txn.type === 'income' ? '💰' : '💸')}
-                </div>
                 <div className="t1-item__info">
                   <strong className="t1-item__title">{txn.title}</strong>
-                  <span className="t1-item__meta">
-                    {txn.category} · {formatDate(txn.date)}
+                  <span className="t1-item__meta t1-item__meta--row">
+                    <span className="t1-category-badge">{txn.category}</span>
+                    <span>{formatDate(txn.date)}</span>
                   </span>
                   {/* Only show description if it exists */}
                   {txn.description && (
@@ -892,6 +1256,11 @@ export default function Transactions1() {
 
               {/* Right side: amount, type badge, action buttons */}
               <div className="t1-item__right">
+                {unusualInfo.isUnusual && (
+                  <span className="t1-unusual-badge" title={unusualInfo.message}>
+                    Unusual
+                  </span>
+                )}
                 <span className={`t1-item__amount t1-item__amount--${txn.type}`}>
                   {txn.type === 'income' ? '+' : '−'}{formatCurrency(txn.amount)}
                 </span>
@@ -912,9 +1281,10 @@ export default function Transactions1() {
                       <span style={{ fontSize: '12px', color: 'var(--m1-expense)', fontWeight: 'bold', marginRight: '4px' }}>Sure?</span>
                       <button
                         className="t1-btn-delete"
+                        disabled={isMutating}
                         onClick={() => confirmDelete(txn.id)}
                       >
-                        Yes
+                        {isMutating ? '...' : 'Yes'}
                       </button>
                       <button
                         className="t1-btn-edit"
@@ -935,7 +1305,8 @@ export default function Transactions1() {
               </div>
 
             </div>
-          ))}
+            )
+          })}
         </div>
       )}
 
@@ -959,7 +1330,7 @@ export default function Transactions1() {
             <form onSubmit={handleSubmit} noValidate>
 
               {/* Top-level error summary banner */}
-              {formError && <p className="t1-form-error" role="alert">⚠ {formError}</p>}
+              {formError && <p className="t1-form-error" role="alert">{formError}</p>}
 
               {/* Title field */}
               <div className="t1-field">
@@ -978,7 +1349,7 @@ export default function Transactions1() {
                 />
                 {touched.title && errors.title && (
                   <span id="t1-title-error" className="t1-field-error" role="alert">
-                    ⚠ {errors.title}
+                    {errors.title}
                   </span>
                 )}
               </div>
@@ -1003,7 +1374,7 @@ export default function Transactions1() {
                   />
                   {touched.amount && errors.amount && (
                     <span id="t1-amount-error" className="t1-field-error" role="alert">
-                      ⚠ {errors.amount}
+                      {errors.amount}
                     </span>
                   )}
                 </div>
@@ -1022,7 +1393,7 @@ export default function Transactions1() {
                   />
                   {touched.date && errors.date && (
                     <span id="t1-date-error" className="t1-field-error" role="alert">
-                      ⚠ {errors.date}
+                      {errors.date}
                     </span>
                   )}
                 </div>
@@ -1051,7 +1422,7 @@ export default function Transactions1() {
                 </div>
                 {touched.type && errors.type && (
                   <span className="t1-field-error" role="alert">
-                    ⚠ {errors.type}
+                    {errors.type}
                   </span>
                 )}
               </div>
@@ -1077,7 +1448,7 @@ export default function Transactions1() {
                 </select>
                 {touched.category && errors.category && (
                   <span id="t1-category-error" className="t1-field-error" role="alert">
-                    ⚠ {errors.category}
+                    {errors.category}
                   </span>
                 )}
               </div>
@@ -1099,11 +1470,13 @@ export default function Transactions1() {
 
               {/* Cancel and Submit buttons */}
               <div className="t1-form-actions">
-                <button type="button" className="t1-btn-cancel" onClick={closeModal}>
+                <button type="button" className="t1-btn-cancel" onClick={closeModal} disabled={isMutating}>
                   Cancel
                 </button>
-                <button type="submit" className="t1-btn-submit">
-                  {editingId ? 'Update Transaction' : 'Add Transaction'}
+                <button type="submit" className="t1-btn-submit" disabled={isMutating}>
+                  {isMutating
+                    ? (editingId ? 'Updating…' : 'Adding…')
+                    : (editingId ? 'Update Transaction' : 'Add Transaction')}
                 </button>
               </div>
 
@@ -1151,7 +1524,7 @@ export default function Transactions1() {
               {/* Icon bubble + title + income/expense badge */}
               <div className="t1-drawer__icon-row">
                 <span className="t1-drawer__big-icon">
-                  {CATEGORY_ICONS[selectedTxn.category] || (selectedTxn.type === 'income' ? '💰' : '💸')}
+                  {CATEGORY_ICONS[selectedTxn.category] || (selectedTxn.type === 'income' ? '+' : '−')}
                 </span>
                 <div>
                   <p className="t1-drawer__name">{selectedTxn.title}</p>
@@ -1197,18 +1570,120 @@ export default function Transactions1() {
                   className="t1-btn-edit"
                   onClick={() => { openEditForm(selectedTxn); setSelectedTxn(null) }}
                 >
-                  ✏ Edit
+                  Edit
                 </button>
                 <button
                   className="t1-btn-delete"
                   onClick={() => { setItemToDelete(selectedTxn.id); setSelectedTxn(null) }}
                 >
-                  🗑 Delete
+                  Delete
                 </button>
+              </div>
+
+              {/* ── Spending Impact & Unusual Spending (pure JS calculations) ── */}
+              {selectedTxn.type === 'expense' && (() => {
+                const impact = calculateBudgetImpact(selectedTxn, transactions, categoryBudgets)
+                const unusual = detectUnusualSpending(selectedTxn, transactions)
+
+                return (
+                  <div className="t1-insights-stack">
+                    {impact.message && (
+                      <div className={`t1-insight-card ${impact.exceeded ? 't1-insight-card--warn' : ''}`}>
+                        <p className="t1-insight-card__title">Budget Impact</p>
+                        <p className="t1-insight-card__text">{impact.message}</p>
+                      </div>
+                    )}
+
+                    {unusual.isUnusual && (
+                      <div className="t1-insight-card t1-insight-card--warn">
+                        <p className="t1-insight-card__title">Unusual Spending Detected</p>
+                        <p className="t1-insight-card__text">{unusual.message}</p>
+                        {!unusualAiText && (
+                          <button
+                            type="button"
+                            className="t1-btn-ai-inline"
+                            onClick={() => handleExplainUnusual(unusual)}
+                            disabled={unusualAiLoading}
+                          >
+                            {unusualAiLoading ? 'Explaining…' : 'Explain Pattern with AI'}
+                          </button>
+                        )}
+                        {unusualAiError && (
+                          <p className="t1-insight-card__error">{unusualAiError}</p>
+                        )}
+                        {unusualAiText && (
+                          <p className="t1-insight-card__ai">{unusualAiText}</p>
+                        )}
+                      </div>
+                    )}
+                  </div>
+                )
+              })()}
+
+              {/* ── AI Transaction Analysis (Gemini API) ── */}
+              <div className="t1-ai-section">
+                <button
+                  type="button"
+                  className="t1-btn-ai"
+                  onClick={handleAnalyseTransaction}
+                  disabled={aiLoading}
+                >
+                  {aiLoading ? 'Analysing with Gemini…' : 'AI Analyse Transaction'}
+                </button>
+
+                {aiError && (
+                  <p className="t1-form-error" role="alert" style={{ marginTop: '10px' }}>
+                    {aiError}
+                  </p>
+                )}
+
+                {aiAnalysis && (
+                  <div className="t1-ai-result">
+                    <p className="t1-insight-card__title">Gemini Transaction Insight</p>
+                    <div className="t1-ai-result__body">
+                      {aiAnalysis.split('\n').filter(Boolean).map((line, i) => (
+                        <p key={i}>{line}</p>
+                      ))}
+                    </div>
+                  </div>
+                )}
               </div>
 
             </div>
           </aside>
+        </div>
+      )}
+
+      {/* ── Category Budgets Modal ─────────────────────────────────────────── */}
+      {showBudgetModal && (
+        <div className="t1-overlay" onClick={() => setShowBudgetModal(false)} role="dialog" aria-modal="true" aria-label="Monthly Category Budgets">
+          <div className="t1-modal" onClick={(e) => e.stopPropagation()}>
+            <div className="t1-modal__header">
+              <h2>Monthly Category Budgets (₹)</h2>
+              <button className="t1-modal__close" onClick={() => setShowBudgetModal(false)} aria-label="Close">✕</button>
+            </div>
+            <form onSubmit={handleSaveBudgets}>
+              {CATEGORIES.filter((c) => c !== 'Salary').map((cat) => (
+                <div className="t1-field" key={cat}>
+                  <label htmlFor={`budget-${cat}`}>{cat}</label>
+                  <input
+                    id={`budget-${cat}`}
+                    type="number"
+                    min="0"
+                    placeholder="No budget set"
+                    value={budgetForm[cat] || ''}
+                    onChange={(e) => setBudgetForm((prev) => ({ ...prev, [cat]: e.target.value }))}
+                  />
+                </div>
+              ))}
+              <div className="t1-form-actions">
+                <button type="button" className="t1-btn-cancel" onClick={() => setShowBudgetModal(false)}>Cancel</button>
+                <button type="submit" className="t1-btn-submit" disabled={budgetSaving}>
+                  {budgetSaving ? 'Saving…' : 'Save Budgets'}
+                </button>
+              </div>
+            </form>
+          </div>
         </div>
       )}
 
@@ -1236,7 +1711,7 @@ export default function Transactions1() {
 
             {/* Error message */}
             {exportError && (
-              <p className="t1-form-error" role="alert">⚠ {exportError}</p>
+              <p className="t1-form-error" role="alert">{exportError}</p>
             )}
 
             {/* Success message */}
@@ -1257,7 +1732,7 @@ export default function Transactions1() {
                     onChange={handleExportFormChange}
                     aria-label="CSV format"
                   />
-                  <span className="t1-export-radio-icon">📊</span>
+                  <span className="t1-export-radio-icon">CSV</span>
                   <span>
                     <strong>CSV</strong>
                     <small>.csv – Spreadsheet</small>
@@ -1272,7 +1747,7 @@ export default function Transactions1() {
                     onChange={handleExportFormChange}
                     aria-label="PDF format"
                   />
-                  <span className="t1-export-radio-icon">📄</span>
+                  <span className="t1-export-radio-icon">PDF</span>
                   <span>
                     <strong>PDF</strong>
                     <small>.pdf – Print & Share</small>
