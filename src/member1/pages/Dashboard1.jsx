@@ -11,17 +11,6 @@ import { useTransactions } from '../../shared/hooks/useTransactions'
 import '../styles/theme1.css'
 import '../styles/dash1.css'
 
-// Category emoji map 
-const CATEGORY_ICONS = {
-  Food: '🍔',
-  Transport: '🚗',
-  Shopping: '🛍️',
-  Entertainment: '🎬',
-  Bills: '📋',
-  Salary: '💼',
-  Other: '📦',
-}
-
 //  Helper: format a number as Indian Rupees 
 function formatCurrency(amount) {
   return '₹' + Number(amount).toLocaleString('en-IN', {
@@ -42,9 +31,9 @@ function formatDate(dateStr) {
 // Helper: time-based greeting 
 function getGreeting() {
   const hour = new Date().getHours()
-  if (hour < 12) return { text: 'Good Morning', emoji: '☀️' }
-  if (hour < 17) return { text: 'Good Afternoon', emoji: '🌤️' }
-  return { text: 'Good Evening', emoji: '🌙' }
+  if (hour < 12) return { text: 'Good Morning' }
+  if (hour < 17) return { text: 'Good Afternoon' }
+  return { text: 'Good Evening' }
 }
 
 //   Helper: get today's date in a readable format 
@@ -141,14 +130,12 @@ export default function Dashboard1() {
           </p>
           <p className="d1-header__date">{todayDate}</p>
         </div>
-        <div className="d1-header__emoji">{greeting.emoji}</div>
       </div>
 
 
       {/* ── If no transactions: show empty state ─────── */}
       {transactions.length === 0 && (
         <div className="d1-empty">
-          <div className="d1-empty__icon">📭</div>
           <p className="d1-empty__title">No transactions yet</p>
           <p className="d1-empty__sub">Add your first transaction to see your financial summary.</p>
           {/* Link navigates to the Transactions page */}
@@ -224,15 +211,13 @@ export default function Dashboard1() {
                 {recentTransactions.map((txn, index) => (
                   <div key={txn.id} className="d1-txn-row" style={{ animationDelay: `${0.2 + index * 0.08}s` }}>
 
-                    {/*Left: icon bubble + title + meta*/}
+                    {/*Left: title + category badge & date*/}
                     <div className="d1-txn-row__left">
-                      <div className={`d1-txn-row__icon d1-txn-row__icon--${txn.type}`}>
-                        {CATEGORY_ICONS[txn.category] || (txn.type === 'income' ? '💰' : '💸')}
-                      </div>
                       <div className="d1-txn-row__info">
                         <span className="d1-txn-row__title">{txn.title}</span>
-                        <span className="d1-txn-row__meta">
-                          {txn.category} · {formatDate(txn.date)}
+                        <span className="d1-txn-row__meta d1-txn-row__meta--row">
+                          <span className="d1-category-badge">{txn.category}</span>
+                          <span>{formatDate(txn.date)}</span>
                         </span>
                       </div>
                     </div>
@@ -263,12 +248,11 @@ export default function Dashboard1() {
                   // Calculate how wide the progress bar should be (as a %)
                   // The biggest category gets 100%, others are proportional
                   const barWidth = Math.round((amount / maxCategoryAmount) * 100)
-                  const icon = CATEGORY_ICONS[category] || '📦'
 
                   return (
                     <div key={category} className="d1-cat-item" style={{ animationDelay: `${0.2 + index * 0.08}s` }}>
                       <div className="d1-cat-item__header">
-                        <span className="d1-cat-item__name">{icon} {category}</span>
+                        <span className="d1-cat-item__name">{category}</span>
                         <span className="d1-cat-item__amount">{formatCurrency(amount)}</span>
                       </div>
                       {/* Progress bar track */}
@@ -317,7 +301,7 @@ export default function Dashboard1() {
         return (
           <div className="d1-panel" style={{ marginTop: '20px' }}>
             <div className="d1-panel__header">
-              <h2 className="d1-panel__title">💸 Split Expenses</h2>
+              <h2 className="d1-panel__title">Split Expenses</h2>
               <Link to="/splitwise" className="d1-panel__link">View All →</Link>
             </div>
             {myName && (myOwed > 0 || myToGet > 0) && (
@@ -336,10 +320,12 @@ export default function Dashboard1() {
               {recent.map(exp => (
                 <div key={exp.id} className="d1-txn-row">
                   <div className="d1-txn-row__left">
-                    <div className="d1-txn-row__icon d1-txn-row__icon--expense">💸</div>
                     <div className="d1-txn-row__info">
                       <span className="d1-txn-row__title">{exp.title}</span>
-                      <span className="d1-txn-row__meta">{exp.groupName} · Paid by {exp.paidBy}</span>
+                      <span className="d1-txn-row__meta d1-txn-row__meta--row">
+                        <span className="d1-category-badge">{exp.groupName}</span>
+                        <span>Paid by {exp.paidBy}</span>
+                      </span>
                     </div>
                   </div>
                   <span className="d1-txn-row__amount d1-txn-row__amount--expense">

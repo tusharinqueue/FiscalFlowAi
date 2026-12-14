@@ -1,101 +1,199 @@
-import { createSlice } from '@reduxjs/toolkit'
+import { createSlice, createAsyncThunk } from '@reduxjs/toolkit'
+import {
+  getTransactions as apiGetTransactions,
+  addTransaction as apiAddTransaction,
+  updateTransaction as apiUpdateTransaction,
+  deleteTransaction as apiDeleteTransaction,
+} from '../member1/services/transactionAPI'
 
-// Exact localStorage key used across FiscalFlow AI (Dashboard, Transactions, Subscriptions)
-export const STORAGE_KEY = 'm1-transactions'
-
-/**
- * 1. Safely loads transactions from localStorage.
- * Loads existing transactions when initializing Redux state so no data is lost on refresh.
- */
-export const loadTransactionsFromStorage = () => {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY)
-    if (!raw) return []
-    const parsed = JSON.parse(raw)
-    return Array.isArray(parsed) ? parsed : []
-  } catch (error) {
-    console.error('Failed to load transactions from localStorage:', error)
-    return []
+// Fetch all transactions (GET)
+export const fetchTransactions = createAsyncThunk(
+  'transactions/fetchTransactions',
+  async (_, { rejectWithValue }) => {
+    try {
+      return await apiGetTransactions()
+    } catch (error) {
+      return rejectWithValue(error.message || 'Failed to fetch transactions.')
+    }
+  },
+  {
+    // Avoid duplicate concurrent GET requests
+    condition: (_, { getState }) => {
+      const { loading } = getState().transactions
+      return !loading
+    },
   }
-}
+)
 
-/**
- * 2. Safely saves transactions to localStorage under 'm1-transactions'.
- * Preserves the exact key and array-of-objects data structure.
- */
-export const saveTransactionsToStorage = (transactions) => {
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(transactions))
-  } catch (error) {
-    console.error('Failed to save transactions to localStorage:', error)
+// Add a new transaction (POST)
+export const addTransaction = createAsyncThunk(
+  'transactions/addTransaction',
+  async (newTransaction, { rejectWithValue }) => {
+    try {
+      return await apiAddTransaction(newTransaction)
+    } catch (error) {
+      return rejectWithValue(error.message || 'Failed to add transaction.')
+    }
+  },
+  {
+    condition: (_, { getState }) => {
+      const { operationStatus } = getState().transactions
+      return operationStatus !== 'pending'
+    },
   }
-}
+)
 
-// Initial state loads directly from localStorage
+// Update an existing transaction (PATCH)
+export const updateTransaction = createAsyncThunk(
+  'transactions/updateTransaction',
+  async ({ id, ...updatedFields }, { rejectWithValue }) => {
+    try {
+      return await apiUpdateTransaction(id, updatedFields)
+    } catch (error) {
+      return rejectWithValue(error.message || 'Failed to update transaction.')
+    }
+  },
+  {
+    condition: (_, { getState }) => {
+      const { operationStatus } = getState().transactions
+      return operationStatus !== 'pending'
+    },
+  }
+)
+
+// Delete a transaction (DELETE)
+export const deleteTransaction = createAsyncThunk(
+  'transactions/deleteTransaction',
+  async (id, { rejectWithValue }) => {
+    try {
+      return await apiDeleteTransaction(id)
+    } catch (error) {
+      return rejectWithValue(error.message || 'Failed to delete transaction.')
+    }
+  },
+  {
+    condition: (_, { getState }) => {
+      const { operationStatus } = getState().transactions
+      return operationStatus !== 'pending'
+    },
+  }
+)
+
 const initialState = {
-  items: loadTransactionsFromStorage(),
+  items: [],
+  loading: false,
+  error: null,
+  operationStatus: 'idle', // 'idle' | 'pending' | 'succeeded' | 'failed'
+  operationError: null,
+  lastOperation: null, // 'add' | 'update' | 'delete' | null
 }
 
 export const transactionSlice = createSlice({
   name: 'transactions',
   initialState,
   reducers: {
-    /**
-     * Add a new transaction:
-     * 1. Adds the new transaction to the front of Redux state (newest first).
-     * 2. Saves the updated array to localStorage immediately.
-     */
-    addTransaction: (state, action) => {
-      state.items.unshift(action.payload)
-      saveTransactionsToStorage(state.items)
+    clearOperationStatus: (state) => {
+      state.operationStatus = 'idle'
+      state.operationError = null
+      state.lastOperation = null
     },
+  },
+  extraReducers: (builder) => {
+    builder
+      // ── fetchTransactions (GET) ────────────────────────────────
+      .addCase(fetchTransactions.pending, (state) => {
+        state.loading = true
+        state.error = null
+      })
+      .addCase(fetchTransactions.fulfilled, (state, action) => {
+        state.loading = false
+        state.error = null
+        // Deduplicate by id just in case
+        const seen = new Set()
+        state.items = (Array.isArray(action.payload) ? action.payload : []).filter((txn) => {
+          if (!txn || txn.id == null) return false
+          const key = String(txn.id)
+          if (seen.has(key)) return false
+          seen.add(key)
+          return true
+        })
+      })
+      .addCase(fetchTransactions.rejected, (state, action) => {
+        state.loading = false
+        state.error = action.payload || action.error?.message || 'Failed to fetch transactions.'
+      })
 
-    /**
-     * Edit an existing transaction:
-     * 1. Updates matching transaction by ID in Redux state.
-     * 2. Saves the updated array to localStorage immediately.
-     */
-    editTransaction: (state, action) => {
-      const index = state.items.findIndex((txn) => txn.id === action.payload.id)
-      if (index !== -1) {
-        state.items[index] = { ...state.items[index], ...action.payload }
-        saveTransactionsToStorage(state.items)
-      }
-    },
+      // ── addTransaction (POST) ──────────────────────────────────
+      .addCase(addTransaction.pending, (state) => {
+        state.operationStatus = 'pending'
+        state.operationError = null
+        state.lastOperation = 'add'
+      })
+      .addCase(addTransaction.fulfilled, (state, action) => {
+        state.operationStatus = 'succeeded'
+        state.operationError = null
+        state.lastOperation = 'add'
+        const created = action.payload
+        if (created && !state.items.some((txn) => String(txn.id) === String(created.id))) {
+          state.items.unshift(created)
+        }
+      })
+      .addCase(addTransaction.rejected, (state, action) => {
+        state.operationStatus = 'failed'
+        state.operationError = action.payload || action.error?.message || 'Failed to add transaction.'
+        state.lastOperation = 'add'
+      })
 
-    /**
-     * Delete a transaction:
-     * 1. Removes the transaction from Redux state.
-     * 2. Saves the updated array to localStorage immediately.
-     */
-    deleteTransaction: (state, action) => {
-      const targetId = typeof action.payload === 'object' ? action.payload.id : action.payload
-      state.items = state.items.filter((txn) => txn.id !== targetId)
-      saveTransactionsToStorage(state.items)
-    },
+      // ── updateTransaction (PATCH) ──────────────────────────────
+      .addCase(updateTransaction.pending, (state) => {
+        state.operationStatus = 'pending'
+        state.operationError = null
+        state.lastOperation = 'update'
+      })
+      .addCase(updateTransaction.fulfilled, (state, action) => {
+        state.operationStatus = 'succeeded'
+        state.operationError = null
+        state.lastOperation = 'update'
+        const updated = action.payload
+        if (!updated) return
+        const index = state.items.findIndex((txn) => String(txn.id) === String(updated.id))
+        if (index !== -1) {
+          state.items[index] = { ...state.items[index], ...updated }
+        }
+      })
+      .addCase(updateTransaction.rejected, (state, action) => {
+        state.operationStatus = 'failed'
+        state.operationError = action.payload || action.error?.message || 'Failed to update transaction.'
+        state.lastOperation = 'update'
+      })
 
-    /**
-     * Set/replace transactions (e.g. for syncing external updates):
-     * 1. Replaces the items array in Redux state.
-     * 2. Saves the updated array to localStorage.
-     */
-    setTransactions: (state, action) => {
-      state.items = Array.isArray(action.payload) ? action.payload : []
-      saveTransactionsToStorage(state.items)
-    },
+      // ── deleteTransaction (DELETE) ─────────────────────────────
+      .addCase(deleteTransaction.pending, (state) => {
+        state.operationStatus = 'pending'
+        state.operationError = null
+        state.lastOperation = 'delete'
+      })
+      .addCase(deleteTransaction.fulfilled, (state, action) => {
+        state.operationStatus = 'succeeded'
+        state.operationError = null
+        state.lastOperation = 'delete'
+        const targetId = action.payload
+        state.items = state.items.filter((txn) => String(txn.id) !== String(targetId))
+      })
+      .addCase(deleteTransaction.rejected, (state, action) => {
+        state.operationStatus = 'failed'
+        state.operationError = action.payload || action.error?.message || 'Failed to delete transaction.'
+        state.lastOperation = 'delete'
+      })
   },
 })
 
-// Export action creators for useDispatch()
-export const {
-  addTransaction,
-  editTransaction,
-  deleteTransaction,
-  setTransactions,
-} = transactionSlice.actions
+export const { clearOperationStatus } = transactionSlice.actions
 
-// Export selector helper for useSelector()
 export const selectTransactions = (state) => state.transactions.items
+export const selectTransactionsLoading = (state) => state.transactions.loading
+export const selectTransactionsError = (state) => state.transactions.error
+export const selectOperationStatus = (state) => state.transactions.operationStatus
+export const selectOperationError = (state) => state.transactions.operationError
 
-// Export reducer for configureStore()
 export default transactionSlice.reducer
