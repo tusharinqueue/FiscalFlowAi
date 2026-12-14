@@ -1,24 +1,32 @@
 import http from 'node:http'
 import fs from 'node:fs'
 import path from 'node:path'
+import { fileURLToPath } from 'node:url'
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url))
 
 // Load GEMINI_API_KEY from .env without requiring extra packages
 function loadEnvKey(keyName) {
   if (process.env[keyName]) return process.env[keyName]
-  try {
-    const envPath = path.resolve(process.cwd(), '.env')
-    const content = fs.readFileSync(envPath, 'utf8')
-    for (const line of content.split(/\r?\n/)) {
-      const trimmed = line.trim()
-      if (!trimmed || trimmed.startsWith('#')) continue
-      const eqIndex = trimmed.indexOf('=')
-      if (eqIndex === -1) continue
-      const k = trimmed.slice(0, eqIndex).trim()
-      const v = trimmed.slice(eqIndex + 1).trim().replace(/^["']|["']$/g, '')
-      if (k === keyName) return v
+  const candidates = [
+    path.resolve(__dirname, '.env'),
+    path.resolve(process.cwd(), '.env'),
+  ]
+  for (const envPath of candidates) {
+    try {
+      const content = fs.readFileSync(envPath, 'utf8')
+      for (const line of content.split(/\r?\n/)) {
+        const trimmed = line.trim()
+        if (!trimmed || trimmed.startsWith('#')) continue
+        const eqIndex = trimmed.indexOf('=')
+        if (eqIndex === -1) continue
+        const k = trimmed.slice(0, eqIndex).trim()
+        const v = trimmed.slice(eqIndex + 1).trim().replace(/^["']|["']$/g, '')
+        if (k === keyName && v) return v
+      }
+    } catch {
+      // .env file not found at this path
     }
-  } catch {
-    // .env file not found
   }
   return ''
 }
