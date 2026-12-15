@@ -36,54 +36,145 @@ export const INITIAL_FORM_STATE = {
   status: 'Active'
 }
 
+const CYCLE_MONTHS = {
+  monthly: 1,
+  quarterly: 3,
+  yearly: 12
+}
+
+const ISO_DATE_REGEX = /^(\d{4})-(\d{2})-(\d{2})$/
+
 /**
- * Calculate next renewal date based on start date and billing cycle
+ * Return the number of days in a given calendar month (1-indexed month)
  */
-export function calculateNextRenewalDate(startDateString, billingCycle) {
-  if (!startDateString) return ''
-
-  let [year, month, day] = startDateString.split('-').map(Number)
-  if (!year || !month || !day) return ''
-
-  if (billingCycle === 'Monthly') {
-    month += 1
-  } else if (billingCycle === 'Quarterly') {
-    month += 3
-  } else if (billingCycle === 'Yearly') {
-    year += 1
-  }
-
-  // Handle month overflow past December
-  while (month > 12) {
-    month -= 12
-    year += 1
-  }
-
-  // Adjust for months with fewer days (e.g. Feb 28/29 or April 30)
-  const maxDays = new Date(year, month, 0).getDate()
-  const adjustedDay = Math.min(day, maxDays)
-
-  const formattedMonth = String(month).padStart(2, '0')
-  const formattedDay = String(adjustedDay).padStart(2, '0')
-
-  return `${year}-${formattedMonth}-${formattedDay}`
+function getDaysInMonth(year, month) {
+  return new Date(Date.UTC(year, month, 0)).getUTCDate()
 }
 
 /**
- * Calculate remaining days until renewal
+ * Parse a YYYY-MM-DD string into validated { year, month, day } parts, or null if invalid
  */
-export function getDaysUntilRenewal(nextRenewalDate) {
-  if (!nextRenewalDate) return null
+export function parseISODate(dateString) {
+  if (typeof dateString !== 'string') return null
+  const match = ISO_DATE_REGEX.exec(dateString.trim())
+  if (!match) return null
 
-  const [year, month, day] = String(nextRenewalDate).split('-').map(Number)
-  if (!year || !month || !day) return null
+  const year = Number(match[1])
+  const month = Number(match[2])
+  const day = Number(match[3])
 
-  const renewal = new Date(year, month - 1, day)
-  const today = new Date()
-  today.setHours(0, 0, 0, 0)
+  if (month < 1 || month > 12) return null
+  const maxDays = getDaysInMonth(year, month)
+  if (day < 1 || day > maxDays) return null
 
-  const diffInMs = renewal.getTime() - today.getTime()
-  return Math.round(diffInMs / (1000 * 60 * 60 * 24))
+  return { year, month, day }
+}
+
+/**
+ * Check whether a value is a valid YYYY-MM-DD calendar date string
+ */
+export function isValidISODate(dateString) {
+  return parseISODate(dateString) !== null
+}
+
+/**
+ * Resolve a reference Date or YYYY-MM-DD string into local { year, month, day } parts
+ */
+function resolveReferenceDateParts(referenceDate) {
+  if (referenceDate === undefined) {
+    const now = new Date()
+    return {
+      year: now.getFullYear(),
+      month: now.getMonth() + 1,
+      day: now.getDate()
+    }
+  }
+
+  if (referenceDate instanceof Date) {
+    if (Number.isNaN(referenceDate.getTime())) return null
+    return {
+      year: referenceDate.getFullYear(),
+      month: referenceDate.getMonth() + 1,
+      day: referenceDate.getDate()
+    }
+  }
+
+  return parseISODate(referenceDate)
+}
+
+function formatDateParts({ year, month, day }) {
+  const formattedYear = String(year).padStart(4, '0')
+  const formattedMonth = String(month).padStart(2, '0')
+  const formattedDay = String(day).padStart(2, '0')
+  return `${formattedYear}-${formattedMonth}-${formattedDay}`
+}
+
+function compareDateParts(a, b) {
+  if (a.year !== b.year) return a.year - b.year
+  if (a.month !== b.month) return a.month - b.month
+  return a.day - b.day
+}
+
+function addBillingPeriods(startParts, cycleMonths, periodCount) {
+  const totalMonths =
+    startParts.year * 12 + (startParts.month - 1) + periodCount * cycleMonths
+  const targetYear = Math.floor(totalMonths / 12)
+  const targetMonth = (totalMonths % 12) + 1
+  const maxDays = getDaysInMonth(targetYear, targetMonth)
+  const targetDay = Math.min(startParts.day, maxDays)
+
+  return { year: targetYear, month: targetMonth, day: targetDay }
+}
+
+/**
+ * Calculate the next upcoming renewal date based on start date and billing cycle.
+ * Preserves the original billing-day anchor across short months and leap years.
+ * If startDate is in the past, advances by full billing periods until renewal >= referenceDate.
+ * If startDate is today or in the future, returns the first renewal after startDate.
+ */
+export function calculateNextRenewalDate(startDateString, billingCycle, referenceDate) {
+  const startParts = parseISODate(startDateString)
+  if (!startParts) return ''
+
+  const cycleKey = typeof billingCycle === 'string' ? billingCycle.trim().toLowerCase() : ''
+  const cycleMonths = CYCLE_MONTHS[cycleKey]
+  if (!cycleMonths) return ''
+
+  const refParts = resolveReferenceDateParts(referenceDate)
+  if (!refParts) return ''
+
+  // Future or current start dates always use the first billing period
+  if (compareDateParts(startParts, refParts) >= 0) {
+    return formatDateParts(addBillingPeriods(startParts, cycleMonths, 1))
+  }
+
+  // Past start date: jump close to referenceDate and advance until renewal >= referenceDate
+  const monthDiff = (refParts.year - startParts.year) * 12 + (refParts.month - startParts.month)
+  let periods = Math.max(1, Math.floor(monthDiff / cycleMonths))
+  let candidate = addBillingPeriods(startParts, cycleMonths, periods)
+
+  while (compareDateParts(candidate, refParts) < 0) {
+    periods += 1
+    candidate = addBillingPeriods(startParts, cycleMonths, periods)
+  }
+
+  return formatDateParts(candidate)
+}
+
+/**
+ * Calculate remaining days until renewal using UTC day-level math to avoid DST/timezone drift
+ */
+export function getDaysUntilRenewal(nextRenewalDate, referenceDate) {
+  const renewalParts = parseISODate(nextRenewalDate)
+  if (!renewalParts) return null
+
+  const refParts = resolveReferenceDateParts(referenceDate)
+  if (!refParts) return null
+
+  const renewalUtc = Date.UTC(renewalParts.year, renewalParts.month - 1, renewalParts.day)
+  const refUtc = Date.UTC(refParts.year, refParts.month - 1, refParts.day)
+
+  return Math.round((renewalUtc - refUtc) / (1000 * 60 * 60 * 24))
 }
 
 /**

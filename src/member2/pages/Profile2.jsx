@@ -1,23 +1,22 @@
-import { useState, useEffect, useMemo } from 'react'
+import { useState, useEffect, useMemo, useRef } from 'react'
 import { Link } from 'react-router-dom'
+import { useAuth } from '../../shared/hooks/useAuth'
+import { DEFAULT_USER_PROFILE } from '../../shared/constants/user'
 import { useLocalStorage2 } from '../hooks/useLocalStorage2'
 import ProfileDetailsCard2 from '../components/ProfileDetailsCard2'
 import ProfileSubscriptionSummary2 from '../components/ProfileSubscriptionSummary2'
 import { calculateMonthlySpend } from '../utils/subscriptionUtils2'
+import { validateProfileForm } from '../utils/validationUtils2'
 import '../../member1/styles/theme1.css'
 import '../styles/profile2.css'
 
-const DEFAULT_PROFILE = {
-  name: '',
-  email: '',
-  phone: '',
-  currency: 'INR (₹)',
-  monthlyBudget: '',
-  occupation: ''
-}
-
 export default function Profile2() {
-  const [storedUser, setStoredUser] = useLocalStorage2('m1-user', DEFAULT_PROFILE)
+  const { user, updateProfile } = useAuth()
+  const userProfile = useMemo(() => ({
+    ...DEFAULT_USER_PROFILE,
+    ...(user || {})
+  }), [user])
+
   const [subscriptions] = useLocalStorage2('subscriptions', [])
   const [groups, setGroups] = useState([])
   const [myName, setMyName] = useState('')
@@ -38,13 +37,17 @@ export default function Profile2() {
   }, [])
 
   const [isEditing, setIsEditing] = useState(false)
-  const [formData, setFormData] = useState({
-    ...DEFAULT_PROFILE,
-    ...storedUser
-  })
+  const [formData, setFormData] = useState(userProfile)
+  const [fieldErrors, setFieldErrors] = useState({})
+  const [isSaving, setIsSaving] = useState(false)
   const [message, setMessage] = useState({ error: '', success: '' })
+  const isSavingRef = useRef(false)
 
-  const userProfile = { ...DEFAULT_PROFILE, ...storedUser }
+  useEffect(() => {
+    if (!isEditing) {
+      setFormData(userProfile)
+    }
+  }, [userProfile, isEditing])
 
   // Compute active subscription metrics using shared util
   const summary = useMemo(() => {
@@ -69,12 +72,18 @@ export default function Profile2() {
 
   const startEdit = () => {
     setFormData(userProfile)
+    setFieldErrors({})
+    isSavingRef.current = false
+    setIsSaving(false)
     clearMessage()
     setIsEditing(true)
   }
 
   const cancelEdit = () => {
     setFormData(userProfile)
+    setFieldErrors({})
+    isSavingRef.current = false
+    setIsSaving(false)
     clearMessage()
     setIsEditing(false)
   }
@@ -82,37 +91,48 @@ export default function Profile2() {
   const updateForm = event => {
     const { name, value } = event.target
     setFormData(current => ({ ...current, [name]: value }))
+
+    if (fieldErrors[name]) {
+      const nextFieldErrors = { ...fieldErrors }
+      delete nextFieldErrors[name]
+      const nextErrorMessage = Object.values(nextFieldErrors)[0] || ''
+
+      setFieldErrors(nextFieldErrors)
+      setMessage(prev =>
+        prev.error === nextErrorMessage ? prev : { ...prev, error: nextErrorMessage }
+      )
+    }
   }
 
   const saveProfile = event => {
     event.preventDefault()
+    if (isSavingRef.current || isSaving) return
 
-    const budget = Number(formData.monthlyBudget)
-    const error = !formData.name.trim()
-      ? 'Full name is required.'
-      : !formData.email.trim() || !formData.email.includes('@')
-        ? 'Please enter a valid email address.'
-        : formData.monthlyBudget && (Number.isNaN(budget) || budget < 0)
-          ? 'Monthly budget must be a valid non-negative number.'
-          : ''
+    const { isValid, errors, sanitized } = validateProfileForm(formData)
 
-    if (error) {
-      setMessage({ error, success: '' })
+    if (!isValid) {
+      const firstError = Object.values(errors)[0] || 'Please fix the highlighted fields.'
+      setFieldErrors(errors)
+      setMessage({ error: firstError, success: '' })
       return
     }
 
-    setStoredUser({
-      ...userProfile,
-      ...formData,
-      name: formData.name.trim(),
-      email: formData.email.trim(),
-      phone: formData.phone.trim(),
-      occupation: formData.occupation.trim(),
-      monthlyBudget: formData.monthlyBudget ? String(formData.monthlyBudget) : '0'
-    })
-    setIsEditing(false)
-    setMessage({ error: '', success: 'Profile information saved successfully!' })
-    setTimeout(clearMessage, 4000)
+    isSavingRef.current = true
+    setIsSaving(true)
+    setFieldErrors({})
+
+    try {
+      updateProfile({
+        ...userProfile,
+        ...sanitized
+      })
+      setIsEditing(false)
+      setMessage({ error: '', success: 'Profile information saved successfully!' })
+      setTimeout(clearMessage, 4000)
+    } finally {
+      isSavingRef.current = false
+      setIsSaving(false)
+    }
   }
 
   return (
@@ -169,6 +189,8 @@ export default function Profile2() {
           initials={initials}
           isEditing={isEditing}
           formData={formData}
+          fieldErrors={fieldErrors}
+          isSaving={isSaving}
           onInputChange={updateForm}
           onSave={saveProfile}
           onCancel={cancelEdit}
