@@ -55,7 +55,7 @@ function GoalDetailsPage4Base() {
   }, [id, goals, getGoalById])
 
   // Money format karne ke liye useCallback use kiya hai taaki PredictiveSimulator4 ko har render pe naya function na mile
-  const formatMoney = useCallback((amt) => '$' + Number(amt).toLocaleString(), [])
+  const formatMoney = useCallback((amt) => '₹' + Number(amt).toLocaleString('en-IN'), [])
   const goalTarget = Number(goal?.target) || 0
   const percent = goal && goalTarget > 0 ? Math.min(((Number(goal.current) || 0) / goalTarget) * 100, 100) : 0
   const remaining = goal ? Math.max(goalTarget - (Number(goal.current) || 0), 0) : 0
@@ -128,7 +128,7 @@ function GoalDetailsPage4Base() {
     return { monthsNeeded, completionDateText, dailyRate, weeklyRate, paceStatus, paceMessage }
   }, [goal?.deadline, goal?.timeframeValue, goal?.timeframeUnit, isCompleted, remaining, simRate])
 
-  // Preset (+$100/+$500/+$1000) aur custom deposit form dono isi handler se chalte hain
+  // Preset (+₹100/+₹500/+₹1000) aur custom deposit form dono isi handler se chalte hain
   const handleDeposit = useCallback((e, customAmt = null, customNote = null) => {
     if (e) e.preventDefault()
     if (!goal) return
@@ -249,17 +249,13 @@ function GoalDetailsPage4Base() {
             <Suspense fallback={<div className="investment-section"><div className="api-loader"><div className="spinner"></div> Loading investment module...</div></div>}>
               <InvestmentRecommendations4
                 invData={investmentState.invData}
-                fxRates={investmentState.fxRates}
-                rateDate={investmentState.rateDate}
-                selectedCurrency={investmentState.selectedCurrency}
-                onSelectCurrency={investmentState.setSelectedCurrency}
+                indices={investmentState.indices}
+                fetchedAt={investmentState.fetchedAt}
                 formatInSelectedCurrency={investmentState.formatInSelectedCurrency}
                 loadingApi={investmentState.loadingApi}
                 errorApi={investmentState.errorApi}
                 isEmptyApi={investmentState.isEmptyApi}
-                retry={investmentState.retry}
-                simulateFailure={investmentState.simulateFailure}
-                toggleSimulateFailure={investmentState.toggleSimulateFailure}
+                refresh={investmentState.refresh}
                 calculateRequiredMonthly={investmentState.calculateRequiredMonthly}
                 calculateTotalReturn={investmentState.calculateTotalReturn}
                 remaining={remaining}
@@ -277,10 +273,10 @@ function GoalDetailsPage4Base() {
                 <Button4
                   key={amt}
                   variant="preset"
-                  onClick={() => handleDeposit(null, amt, `Preset +$${amt}`)}
+                  onClick={() => handleDeposit(null, amt, `Preset +₹${amt}`)}
                   disabled={isCompleted}
                 >
-                  +${amt}
+                  +₹{amt}
                 </Button4>
               ))}
             </div>
@@ -289,8 +285,8 @@ function GoalDetailsPage4Base() {
                 ref={depositInputRef}
                 name="depositAmount"
                 type="number"
-                placeholder="Custom amount ($)"
-                prefix="$"
+                placeholder="Custom amount (₹)"
+                prefix="₹"
                 value={depositAmount}
                 onChange={(e) => setDepositAmount(e.target.value)}
                 onBlur={() => setDepositTouched((prev) => ({ ...prev, amount: true }))}

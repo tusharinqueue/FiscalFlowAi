@@ -24,7 +24,7 @@ test('validateGoalForm accepts valid goal inputs', () => {
 })
 
 test('validateGoalForm rejects empty title, low target, and past deadline', () => {
-  // Chhota title, $50 se kam target, 0 horizon aur past date par proper error messages milne chahiye
+  // Chhota title, ₹50 se kam target, 0 horizon aur past date par proper error messages milne chahiye
   const result = validateGoalForm({
     title: 'ab',
     target: '10',
@@ -34,13 +34,13 @@ test('validateGoalForm rejects empty title, low target, and past deadline', () =
   })
   assert.equal(result.isValid, false)
   assert.match(result.errors.title, /at least 3 characters/)
-  assert.match(result.errors.target, /at least \$50/)
+  assert.match(result.errors.target, /at least ₹50/)
   assert.match(result.errors.timeframeValue, /greater than 0/)
   assert.match(result.errors.deadline, /in the past/)
 })
 
 test('validateGoalForm enforces upper limits on target and timeframe', () => {
-  // $100M se zyada target aur 50 saal se zyada duration reject hona chahiye
+  // ₹100M se zyada target aur 50 saal se zyada duration reject hona chahiye
   const result = validateGoalForm({
     title: 'Mega Goal',
     target: '200000000',
@@ -60,6 +60,6 @@ test('validateDepositForm validates amount and note length', () => {
 
   const bad = validateDepositForm('-10', 'x'.repeat(55))
   assert.equal(bad.isValid, false)
-  assert.match(bad.errors.amount, /greater than \$0/)
+  assert.match(bad.errors.amount, /greater than ₹0/)
   assert.match(bad.errors.note, /50 characters/)
 })

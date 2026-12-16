@@ -743,23 +743,24 @@ const recentActivity = [
   { id: 'ACT-104', event: 'Account match paused', source: 'Salesforce', status: 'Exceptions', time: '09:06' },
 ]
 
-const numberFormatter = new Intl.NumberFormat('en-US')
-const usd = new Intl.NumberFormat('en-US', {
+const numberFormatter = new Intl.NumberFormat('en-IN')
+const inr = new Intl.NumberFormat('en-IN', {
   style: 'currency',
-  currency: 'USD',
+  currency: 'INR',
   maximumFractionDigits: 0,
 }).format
-const usdCompact = new Intl.NumberFormat('en-US', {
+const inrCompact = new Intl.NumberFormat('en-IN', {
   style: 'currency',
-  currency: 'USD',
+  currency: 'INR',
   notation: 'compact',
   maximumFractionDigits: 1,
 }).format
 
 const formatCount = {
   number: value => numberFormatter.format(Math.round(value)),
-  usd,
-  compact: usdCompact,
+  inr,
+  usd: inr,
+  compact: inrCompact,
   percent: value => `${value.toFixed(1)}%`,
 }
 
@@ -874,7 +875,7 @@ function RevenueChart({ labels, revenue, costs }) {
       <div className="gd-revenue-main">
         <div className="gd-chart-y" aria-hidden="true">
           {ticks.map(value => (
-            <span key={value}>{value === 0 ? '0' : `$${Number(value.toFixed(1))}k`}</span>
+            <span key={value}>{value === 0 ? '0' : `₹${Number(value.toFixed(1))}k`}</span>
           ))}
         </div>
         <div className="gd-line-plot" onMouseLeave={() => setActive(null)}>
@@ -913,7 +914,7 @@ function RevenueChart({ labels, revenue, costs }) {
               <button
                 type="button"
                 key={label}
-                aria-label={`${label}, revenue ${usd(revenue[index] * 1000)}, operating costs ${usd(costs[index] * 1000)}`}
+                aria-label={`${label}, revenue ${inr(revenue[index] * 1000)}, operating costs ${inr(costs[index] * 1000)}`}
                 aria-pressed={active === index}
                 onFocus={() => setActive(index)}
                 onBlur={() => setActive(null)}
@@ -929,10 +930,10 @@ function RevenueChart({ labels, revenue, costs }) {
             >
               <strong>{labels[active]}</strong>
               <span>
-                Revenue <b>{usd(revenue[active] * 1000)}</b>
+                Revenue <b>{inr(revenue[active] * 1000)}</b>
               </span>
               <span>
-                Costs <b>{usd(costs[active] * 1000)}</b>
+                Costs <b>{inr(costs[active] * 1000)}</b>
               </span>
             </div>
           )}
@@ -1178,9 +1179,9 @@ function CommandView({ period, open }) {
 
   return (
     <div className="gd-command-grid">
-      <Panel title="Total revenue" className="gd-balance" action={<span className="gd-unit">USD</span>}>
+      <Panel title="Total revenue" className="gd-balance" action={<span className="gd-unit">INR</span>}>
         <div className="gd-balance-number">
-          <Counter value={stats.revenue} format="usd" />
+          <Counter value={stats.revenue} format="inr" />
         </div>
         <div className="gd-balance-change">
           <span className="gd-delta">
@@ -1201,7 +1202,7 @@ function CommandView({ period, open }) {
           {sources.map(item => (
             <div key={item.label}>
               <span>{item.label}</span>
-              <strong>{usd(item.value)}</strong>
+              <strong>{inr(item.value)}</strong>
             </div>
           ))}
         </div>
@@ -1338,7 +1339,7 @@ function AnalyticsView({ period, type, download }) {
               title="Revenue by device and date"
               labels={['Desktop', 'Mobile']}
               tones={['ink', 'coral']}
-              format={usd}
+              format={inr}
               items={stats.axis.map((label, index) => {
                 const sum = stats.collected[index] * 1000
                 const lower = Math.round((sum * stats.desktop[index]) / 100)
@@ -1844,7 +1845,7 @@ export function GlassyDashboard({
   const downloadReport = () => {
     const stats = analytics[period]
     saveCsv(`atlas-trends-${period.replace(' ', '-')}.csv`, [
-      ['Period ending', 'Revenue (USD)', 'Operating costs (USD)'],
+      ['Period ending', 'Revenue (INR)', 'Operating costs (INR)'],
       ...stats.axis.map((label, index) => [
         label,
         Math.round(stats.collected[index] * 1000),

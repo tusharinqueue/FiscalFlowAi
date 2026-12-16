@@ -1,15 +1,14 @@
-// Ye tests investmentMath4.js ki SIP calculation, returns formula aur currency conversion verify karte hain
+// Unit tests for investmentMath4.js SIP calculations, estimated returns, and INR formatting
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {
   calculateMonthlySip,
   calculateEstimatedReturns,
-  convertUsdAmount,
-  formatConvertedMoney
+  formatInr
 } from '../utils/investmentMath4.js'
 
 test('calculateMonthlySip computes positive monthly investment for remaining target', () => {
-  // $12,000 target ko 12% p.a. par 12 mahine mein paane ke liye SIP ~$946 ke aas-paas aani chahiye
+  // ₹12,000 target ko 12% p.a. par 12 mahine mein paane ke liye SIP ~₹946 ke aas-paas aani chahiye
   const sip = calculateMonthlySip(0, 12000, 0.12, 12)
   assert.ok(sip > 900 && sip < 1000, `Expected SIP between 900 and 1000, got ${sip}`)
 })
@@ -33,10 +32,8 @@ test('calculateEstimatedReturns computes non-negative returns', () => {
   assert.equal(calculateEstimatedReturns(15000, 10000, 0, 12), 0)
 })
 
-test('convertUsdAmount and formatConvertedMoney apply live FX rates accurately', () => {
-  // Live FX rates map ke hisab se USD -> INR conversion aur ₹ symbol formatting check karna
-  const fxRates = { USD: 1, INR: 84.5, EUR: 0.92 }
-  assert.equal(convertUsdAmount(100, 'INR', fxRates), 8450)
-  assert.equal(formatConvertedMoney(100, 'USD', fxRates), '$100')
-  assert.equal(formatConvertedMoney(100, 'INR', fxRates), '₹8,450')
+test('formatInr formats Indian Rupees with en-IN grouping', () => {
+  assert.equal(formatInr(10000), '₹10,000')
+  assert.equal(formatInr(125000), '₹1,25,000')
+  assert.equal(formatInr(182.46, 2), '₹182.46')
 })

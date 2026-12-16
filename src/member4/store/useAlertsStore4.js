@@ -33,8 +33,8 @@ export const useAlertsStore4 = create((set, get) => ({
       const target = Number(goal.target) || 0
       const percent = target > 0 ? (current / target) * 100 : 0
       const remaining = Math.max(target - current, 0)
-      // Alert message mein bacha hua paisa readable $ format mein dikhane ke liye ye helper banaya hai
-      const formatMoney = (n) => '$' + Number(n).toLocaleString()
+      // Alert message mein bacha hua paisa readable ₹ format mein dikhane ke liye ye helper banaya hai
+      const formatMoney = (n) => '₹' + Number(n).toLocaleString('en-IN')
 
       // Agar goal 100% achieve ho gaya hai toh celebration alert dikhao aur aage deadline check skip karo
       if (percent >= 100) {

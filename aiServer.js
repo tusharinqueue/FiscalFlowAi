@@ -2,6 +2,7 @@ import http from 'node:http'
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { getLiveIndianMarketData } from './indianMarketService.js'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 
@@ -38,7 +39,7 @@ function sendJson(res, statusCode, data) {
   res.writeHead(statusCode, {
     'Content-Type': 'application/json',
     'Access-Control-Allow-Origin': '*',
-    'Access-Control-Allow-Methods': 'POST, OPTIONS',
+    'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
     'Access-Control-Allow-Headers': 'Content-Type',
   })
   res.end(JSON.stringify(data))
@@ -104,10 +105,22 @@ const server = http.createServer(async (req, res) => {
   if (req.method === 'OPTIONS') {
     res.writeHead(204, {
       'Access-Control-Allow-Origin': '*',
-      'Access-Control-Allow-Methods': 'POST, OPTIONS',
+      'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
       'Access-Control-Allow-Headers': 'Content-Type',
     })
     res.end()
+    return
+  }
+
+  if (req.method === 'GET' && req.url?.startsWith('/api/market/indian')) {
+    try {
+      const reqUrl = new URL(req.url, `http://localhost:${PORT}`)
+      const forceRefresh = reqUrl.searchParams.get('refresh') === '1'
+      const data = await getLiveIndianMarketData({ forceRefresh })
+      sendJson(res, 200, data)
+    } catch (error) {
+      sendJson(res, 502, { error: error.message || 'Unable to fetch live Indian market data.' })
+    }
     return
   }
 

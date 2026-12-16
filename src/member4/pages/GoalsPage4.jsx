@@ -45,7 +45,7 @@ function GoalsPage4Base() {
   }, [])
 
   // Money format karne ke liye useCallback use kiya hai taaki GoalCard4 aur CreateGoalModal4 ko stable prop mile
-  const formatMoney = useCallback((amt) => '$' + Number(amt).toLocaleString(), [])
+  const formatMoney = useCallback((amt) => '₹' + Number(amt).toLocaleString('en-IN'), [])
 
   // Field change hone par state update hoti hai; agar field pehle se touched hai toh updater ke bahar live re-validate karte hain
   const handleFieldChange = useCallback((field, value) => {

@@ -1,4 +1,4 @@
-// Ye reusable InputField component hai jo label, currency prefix ($), validation error aur React 19 ref forwarding handle karta hai
+// Ye reusable InputField component hai jo label, currency prefix (₹), validation error aur React 19 ref forwarding handle karta hai
 import React, { memo } from 'react'
 
 const InputField4 = memo(function InputField4({

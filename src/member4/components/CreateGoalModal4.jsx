@@ -99,9 +99,9 @@ export default function CreateGoalModal4({
           <InputField4
             name="target"
             type="number"
-            label="Target Amount ($)"
+            label="Target Amount (₹)"
             placeholder="e.g. 10000"
-            prefix="$"
+            prefix="₹"
             min="50"
             value={newGoal.target}
             onChange={(e) => onFieldChange('target', e.target.value)}
@@ -109,7 +109,7 @@ export default function CreateGoalModal4({
             error={formErrors.target}
             touched={touched.target}
             required
-            helperText="Minimum target savings is $50"
+            helperText="Minimum target savings is ₹50"
           />
           <div className="timeframe-grid">
             <InputField4

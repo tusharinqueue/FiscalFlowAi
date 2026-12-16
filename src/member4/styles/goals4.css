@@ -1054,6 +1054,56 @@
   cursor: not-allowed;
 }
 
+.indian-indices-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.index-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: rgba(16, 19, 34, 0.72);
+  border: 1px solid var(--gd-border, #2a3555);
+  font-size: 12px;
+}
+
+.index-chip-label {
+  color: var(--gd-muted, #8899bb);
+  font-weight: 600;
+}
+
+.index-chip-price {
+  color: var(--gd-ink, #f0f0f0);
+  font-weight: 700;
+}
+
+.index-chip-chg {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-weight: 600;
+}
+
+.index-chip-chg.up {
+  color: var(--gd-teal, #34d399);
+}
+
+.index-chip-chg.down {
+  color: var(--gd-coral, #f87171);
+}
+
+.inv-submeta {
+  font-size: 11px;
+  color: var(--gd-muted, #8899bb);
+  margin-bottom: 12px;
+  line-height: 1.45;
+}
+
 .api-empty-card {
   background: #101322;
   border: 1px dashed #2a3555;

@@ -12,14 +12,14 @@ export function validateGoalForm(values) {
     errors.title = 'Title must be 40 characters or fewer'
   }
 
-  // Target amount minimum $50 aur maximum $100M ke andar hona chahiye
+  // Target amount minimum ₹50 aur maximum ₹100M ke andar hona chahiye
   if (values.target === '' || values.target === null || values.target === undefined) {
     errors.target = 'Target amount is required'
   } else {
     const num = Number(values.target)
     if (isNaN(num) || num <= 0) errors.target = 'Target amount must be a positive number'
-    else if (num < 50) errors.target = 'Target amount must be at least $50'
-    else if (num > 100000000) errors.target = 'Target exceeds maximum limit ($100,000,000)'
+    else if (num < 50) errors.target = 'Target amount must be at least ₹50'
+    else if (num > 100000000) errors.target = 'Target exceeds maximum limit (₹10,00,00,000)'
   }
 
   // Time horizon 0 se bada hona chahiye aur unit ke hisab se 50 years / 600 months se zyada nahi
@@ -51,7 +51,7 @@ export function validateDepositForm(amount, note, _remaining = Infinity) {
   if (amount === '' || amount === null || amount === undefined) {
     errors.amount = 'Deposit amount is required'
   } else if (isNaN(Number(amount)) || Number(amount) <= 0) {
-    errors.amount = 'Amount must be greater than $0'
+    errors.amount = 'Amount must be greater than ₹0'
   }
   if (note && note.length > 50) errors.note = 'Note must be 50 characters or fewer'
 
