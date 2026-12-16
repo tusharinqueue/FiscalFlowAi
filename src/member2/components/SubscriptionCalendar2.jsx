@@ -1,5 +1,7 @@
 import { useMemo, useState } from 'react'
-import { CATEGORY_ICONS, parseISODate } from '../utils/subscriptionUtils2'
+import { CalendarDays, CalendarPlus, ChevronLeft, ChevronRight, Flag, X } from 'lucide-react'
+import { CategoryIcon } from '../../components/ui/category-icon'
+import { parseISODate } from '../utils/subscriptionUtils2'
 import {
   formatCalendarDate,
   getMonthCalendarGrid,
@@ -117,7 +119,7 @@ export default function SubscriptionCalendar2({ subscriptions }) {
       <div className="m2-calendar-header">
         <div>
           <h2 className="m2-calendar-title" id="subscription-calendar-heading">
-            <span aria-hidden="true">📆</span>
+            <CalendarDays size={18} aria-hidden="true" />
             Subscription Expense Calendar
           </h2>
           <p className="m2-calendar-subtitle">
@@ -133,7 +135,7 @@ export default function SubscriptionCalendar2({ subscriptions }) {
             aria-label="Previous month"
             onClick={goToPrevMonth}
           >
-            ‹
+            <ChevronLeft size={16} aria-hidden="true" />
           </button>
           <span className="m2-cal-month-label" id="cal-month-label">
             {MONTH_NAMES[viewMonth.month - 1]} {viewMonth.year}
@@ -145,7 +147,7 @@ export default function SubscriptionCalendar2({ subscriptions }) {
             aria-label="Next month"
             onClick={goToNextMonth}
           >
-            ›
+            <ChevronRight size={16} aria-hidden="true" />
           </button>
           <button
             type="button"
@@ -169,8 +171,8 @@ export default function SubscriptionCalendar2({ subscriptions }) {
           </div>
           <div className="m2-cal-stat-pill">
             <span className="m2-cal-stat-pill__label">Renewals</span>
-            <span className="m2-cal-stat-pill__value" id="cal-month-renewals">
-              🚩 {monthlyData.monthRenewalCount}
+            <span className="m2-cal-stat-pill__value" id="cal-month-renewals" style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
+              <Flag size={12} aria-hidden="true" /> {monthlyData.monthRenewalCount}
             </span>
           </div>
           <div className="m2-cal-stat-pill">
@@ -183,7 +185,7 @@ export default function SubscriptionCalendar2({ subscriptions }) {
 
         <div className="m2-cal-legend" aria-label="Calendar legend">
           <span className="m2-cal-legend-item">
-            <span aria-hidden="true">🚩</span> Renewal
+            <Flag size={11} aria-hidden="true" /> Renewal
           </span>
           <span className="m2-cal-legend-item">
             <span className="m2-cal-legend-dot" /> Billed
@@ -266,7 +268,7 @@ export default function SubscriptionCalendar2({ subscriptions }) {
                           .map(item => `${item.name} (₹${item.amount})`)
                           .join(', ')}
                       >
-                        🚩{dayEntry.renewalCount > 1 ? dayEntry.renewalCount : ''}
+                        <Flag size={9} aria-hidden="true" />{dayEntry.renewalCount > 1 ? dayEntry.renewalCount : ''}
                       </span>
                     )}
                   </div>
@@ -308,8 +310,9 @@ export default function SubscriptionCalendar2({ subscriptions }) {
           >
             <div className="m2-cal-breakdown__header">
               <div>
-                <h3 className="m2-cal-breakdown__title">
-                  📅 {formatReadableDate(selectedDayData.dateString)}
+                <h3 className="m2-cal-breakdown__title" style={{ display: 'inline-flex', alignItems: 'center', gap: '7px' }}>
+                  <CalendarDays size={16} aria-hidden="true" />
+                  {formatReadableDate(selectedDayData.dateString)}
                 </h3>
                 <p className="m2-cal-breakdown__sub">
                   {selectedDayData.items.length > 0
@@ -326,7 +329,7 @@ export default function SubscriptionCalendar2({ subscriptions }) {
                 aria-label="Close day breakdown"
                 onClick={() => setSelectedDate(null)}
               >
-                ✕
+                <X size={15} aria-hidden="true" />
               </button>
             </div>
 
@@ -343,7 +346,7 @@ export default function SubscriptionCalendar2({ subscriptions }) {
                       <div className="m2-cal-breakdown-item__top">
                         <div className="m2-cal-breakdown-item__info">
                           <span className="m2-cal-breakdown-item__icon" aria-hidden="true">
-                            {CATEGORY_ICONS[item.category] || '💳'}
+                            <CategoryIcon category={item.category} size={16} />
                           </span>
                           <div>
                             <div className="m2-cal-breakdown-item__name-row">
@@ -355,11 +358,13 @@ export default function SubscriptionCalendar2({ subscriptions }) {
                                     : 'm2-cal-event-badge--start'
                                 }`}
                               >
-                                {item.eventType === 'next-renewal'
-                                  ? '🚩 Next Renewal'
-                                  : item.eventType === 'projected-renewal'
-                                    ? '🚩 Renewal'
-                                    : '🗓️ Start Date'}
+                                {item.eventType === 'next-renewal' ? (
+                                  <><Flag size={10} aria-hidden="true" style={{ marginRight: 4 }} />Next Renewal</>
+                                ) : item.eventType === 'projected-renewal' ? (
+                                  <><Flag size={10} aria-hidden="true" style={{ marginRight: 4 }} />Renewal</>
+                                ) : (
+                                  <><CalendarPlus size={10} aria-hidden="true" style={{ marginRight: 4 }} />Start Date</>
+                                )}
                               </span>
                             </div>
                             <span className="m2-cal-breakdown-item__meta">
@@ -398,8 +403,9 @@ export default function SubscriptionCalendar2({ subscriptions }) {
                 <div className="m2-cal-daily-grid">
                   {selectedDayDaily.subscriptions.map(sub => (
                     <div key={sub.id} className="m2-cal-daily-chip">
-                      <span className="m2-cal-daily-chip__name">
-                        {CATEGORY_ICONS[sub.category] || '💳'} {sub.name}
+                      <span className="m2-cal-daily-chip__name" style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
+                        <CategoryIcon category={sub.category} size={13} />
+                        {sub.name}
                       </span>
                       <span className="m2-cal-daily-chip__cost">
                         ₹{sub.dailyCost.toFixed(2)}/d

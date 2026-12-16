@@ -1,6 +1,7 @@
 // Ye lazy-loaded "What-If" Savings Simulator component hai
 // User slider move karke dekh sakta hai ki monthly saving badhane/ghatane se goal kab complete hoga
 import React, { memo } from 'react'
+import { Lightbulb } from 'lucide-react'
 
 // Ye component What-If slider aur AI forecast stats dikhane ke liye use kiya hai (memoized taaki baaki page changes par re-render na ho)
 const PredictiveSimulator4 = memo(function PredictiveSimulator4({
@@ -19,8 +20,8 @@ const PredictiveSimulator4 = memo(function PredictiveSimulator4({
     <section className="simulator-card" aria-labelledby="m4-simulator-heading">
       <div className="simulator-header">
         <div>
-          <h3 id="m4-simulator-heading">🧠 FiscalFlowAi Predictive "What-If" Simulator</h3>
-          <p style={{ color: '#8899bb', fontSize: '13px', marginTop: '4px' }}>
+          <h3 id="m4-simulator-heading">FiscalFlow AI Predictive Simulator</h3>
+          <p style={{ color: 'var(--gd-muted)', fontSize: '13px', marginTop: '4px' }}>
             Adjust monthly savings pace to forecast completion dates and timeline pacing.
           </p>
         </div>
@@ -42,8 +43,9 @@ const PredictiveSimulator4 = memo(function PredictiveSimulator4({
           onChange={(e) => onSimRateChange(Number(e.target.value))}
           className="sim-slider"
         />
-        <div style={{ fontSize: '13px', color: '#8899bb', marginTop: '8px' }}>
-          💡 Breaks down to approx <strong>{formatMoney(dailyRate)}/day</strong> (or <strong>{formatMoney(weeklyRate)}/week</strong>)
+        <div style={{ fontSize: '13px', color: 'var(--gd-muted)', marginTop: '8px', display: 'flex', alignItems: 'center', gap: '6px' }}>
+          <Lightbulb size={14} aria-hidden="true" />
+          <span>Breaks down to approx <strong>{formatMoney(dailyRate)}/day</strong> (or <strong>{formatMoney(weeklyRate)}/week</strong>)</span>
         </div>
       </div>
       <div className="sim-stats-grid">

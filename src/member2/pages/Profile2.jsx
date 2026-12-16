@@ -1,5 +1,6 @@
 import { useState, useEffect, useMemo, useRef } from 'react'
 import { Link } from 'react-router-dom'
+import { AlertTriangle, Check, Pencil, User } from 'lucide-react'
 import { useAuth } from '../../shared/hooks/useAuth'
 import { DEFAULT_USER_PROFILE } from '../../shared/constants/user'
 import { useLocalStorage2 } from '../hooks/useLocalStorage2'
@@ -140,7 +141,9 @@ export default function Profile2() {
       <header className="m2-profile-header">
         <div className="m2-profile-header__left">
           <h1 className="m2-profile-header__title" id="profile-heading">
-            <span className="m2-profile-header__icon" aria-hidden="true">👤</span>
+            <span className="m2-profile-header__icon" aria-hidden="true">
+              <User size={22} />
+            </span>
             User Profile
           </h1>
           <p className="m2-profile-header__subtitle">
@@ -155,7 +158,9 @@ export default function Profile2() {
             id="btn-edit-profile"
             onClick={startEdit}
           >
-            <span className="m2-btn-edit-profile__icon">✏️</span>
+            <span className="m2-btn-edit-profile__icon" aria-hidden="true">
+              <Pencil size={14} />
+            </span>
             Edit Profile
           </button>
         )}
@@ -167,7 +172,7 @@ export default function Profile2() {
           role="status"
           id="profile-success-alert"
         >
-          <span>✓</span>
+          <Check size={15} aria-hidden="true" />
           <span>{message.success}</span>
         </div>
       )}
@@ -178,7 +183,7 @@ export default function Profile2() {
           role="alert"
           id="profile-error-alert"
         >
-          <span>⚠️</span>
+          <AlertTriangle size={15} aria-hidden="true" />
           <span>{message.error}</span>
         </div>
       )}
@@ -250,14 +255,14 @@ export default function Profile2() {
                 {myName && (
                   <div className="m2-profile-stat-box">
                     <span className="m2-profile-stat-label">You owe</span>
-                    <span className="m2-profile-stat-num" style={{ color: '#f87171' }}>₹{myOwed.toFixed(2)}</span>
+                    <span className="m2-profile-stat-num" style={{ color: 'var(--gd-coral)' }}>₹{myOwed.toFixed(2)}</span>
                     <span className="m2-profile-stat-sub">Across all groups</span>
                   </div>
                 )}
                 {myName && (
                   <div className="m2-profile-stat-box">
                     <span className="m2-profile-stat-label">You get back</span>
-                    <span className="m2-profile-stat-num" style={{ color: '#34d399' }}>₹{myToGet.toFixed(2)}</span>
+                    <span className="m2-profile-stat-num" style={{ color: 'var(--gd-teal)' }}>₹{myToGet.toFixed(2)}</span>
                     <span className="m2-profile-stat-sub">Across all groups</span>
                   </div>
                 )}

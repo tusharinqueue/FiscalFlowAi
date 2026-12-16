@@ -1,9 +1,36 @@
 import { useMemo, useState } from 'react'
 import {
+  BarChart3,
+  Calendar,
+  CheckCircle2,
+  CreditCard,
+  Crown,
+  Lightbulb,
+  ListChecks,
+  PauseCircle,
+  ShieldCheck,
+  Sparkles,
+  Tag,
+  TrendingUp,
+  Zap,
+} from 'lucide-react'
+import { CategoryIcon } from '../../components/ui/category-icon'
+import {
   generateSubscriptionInsights,
-  normalizeMonthlyAmount,
-  CATEGORY_ICONS
+  normalizeMonthlyAmount
 } from '../utils/subscriptionUtils2'
+
+const INSIGHT_ICONS = {
+  all_inactive: PauseCircle,
+  no_subscriptions: Lightbulb,
+  annual_spend: BarChart3,
+  top_category: Tag,
+  upcoming_renewals: Zap,
+  no_immediate_renewals: CheckCircle2,
+  most_expensive: Crown,
+  cancelled_savings: ShieldCheck,
+  average_cost: TrendingUp,
+}
 
 export default function SmartSubscriptionInsights2({ subscriptions }) {
   const [showInsightsPanel, setShowInsightsPanel] = useState(false)
@@ -34,7 +61,9 @@ export default function SmartSubscriptionInsights2({ subscriptions }) {
         <div className="m2-insights-header__left">
           <div className="m2-insights-title-row">
             <h2 className="m2-insights-title" id="smart-insights-heading">
-              <span className="m2-insights-icon" aria-hidden="true">🧠</span>
+              <span className="m2-insights-icon" aria-hidden="true">
+                <Sparkles size={18} />
+              </span>
               Smart Subscription Insights
             </h2>
           </div>
@@ -53,9 +82,9 @@ export default function SmartSubscriptionInsights2({ subscriptions }) {
           aria-controls="compact-insights-panel"
         >
           <span className="m2-btn-analyze__icon" aria-hidden="true">
-            {showInsightsPanel ? '✨' : '⚡'}
+            <Zap size={15} />
           </span>
-          {showInsightsPanel ? 'Hide Analysis' : 'Analyze My Subscriptions'}
+          {showInsightsPanel ? 'Hide Analysis' : 'Analyze Subscriptions'}
         </button>
       </div>
 
@@ -65,7 +94,9 @@ export default function SmartSubscriptionInsights2({ subscriptions }) {
         <div className="m2-insight-card" id="metric-active-subs">
           <div className="m2-insight-card__top">
             <span className="m2-insight-card__label">Active Subscriptions</span>
-            <span className="m2-insight-card__icon" aria-hidden="true">📋</span>
+            <span className="m2-insight-card__icon" aria-hidden="true">
+              <ListChecks size={16} />
+            </span>
           </div>
           <span className="m2-insight-card__value" id="value-active-subs">
             {totalActive}
@@ -81,7 +112,9 @@ export default function SmartSubscriptionInsights2({ subscriptions }) {
         <div className="m2-insight-card" id="metric-monthly-spend">
           <div className="m2-insight-card__top">
             <span className="m2-insight-card__label">Monthly Expenditure</span>
-            <span className="m2-insight-card__icon" aria-hidden="true">💳</span>
+            <span className="m2-insight-card__icon" aria-hidden="true">
+              <CreditCard size={16} />
+            </span>
           </div>
           <span className="m2-insight-card__value m2-insight-card__value--highlight" id="value-monthly-spend">
             ₹{Math.round(totalMonthlySpend).toLocaleString('en-IN')}
@@ -93,7 +126,9 @@ export default function SmartSubscriptionInsights2({ subscriptions }) {
         <div className="m2-insight-card" id="metric-annual-spend">
           <div className="m2-insight-card__top">
             <span className="m2-insight-card__label">Annualized Expenditure</span>
-            <span className="m2-insight-card__icon" aria-hidden="true">📅</span>
+            <span className="m2-insight-card__icon" aria-hidden="true">
+              <Calendar size={16} />
+            </span>
           </div>
           <span className="m2-insight-card__value" id="value-annual-spend">
             ₹{Math.round(totalAnnualSpend).toLocaleString('en-IN')}
@@ -105,7 +140,9 @@ export default function SmartSubscriptionInsights2({ subscriptions }) {
         <div className="m2-insight-card" id="metric-most-expensive">
           <div className="m2-insight-card__top">
             <span className="m2-insight-card__label">Most Expensive Service</span>
-            <span className="m2-insight-card__icon" aria-hidden="true">👑</span>
+            <span className="m2-insight-card__icon" aria-hidden="true">
+              <Crown size={16} />
+            </span>
           </div>
           <span className="m2-insight-card__value m2-insight-card__value--truncate" id="value-most-expensive">
             {mostExpensive ? mostExpensive.name : '—'}
@@ -122,7 +159,7 @@ export default function SmartSubscriptionInsights2({ subscriptions }) {
           <div className="m2-insight-card__top">
             <span className="m2-insight-card__label">Top Spending Category</span>
             <span className="m2-insight-card__icon" aria-hidden="true">
-              {highestCategory ? (CATEGORY_ICONS[highestCategory.category] || '🏷️') : '🏷️'}
+              {highestCategory ? <CategoryIcon category={highestCategory.category} size={16} /> : <Tag size={16} />}
             </span>
           </div>
           <span className="m2-insight-card__value m2-insight-card__value--truncate" id="value-top-category">
@@ -139,7 +176,9 @@ export default function SmartSubscriptionInsights2({ subscriptions }) {
         <div className="m2-insight-card" id="metric-7days-renewals">
           <div className="m2-insight-card__top">
             <span className="m2-insight-card__label">Next 7 Days Renewals</span>
-            <span className="m2-insight-card__icon" aria-hidden="true">⚡</span>
+            <span className="m2-insight-card__icon" aria-hidden="true">
+              <Zap size={16} />
+            </span>
           </div>
           <span className="m2-insight-card__value m2-insight-card__value--accent" id="value-7days-renewals">
             ₹{Math.round(renewals7Days.totalAmount).toLocaleString('en-IN')}
@@ -172,15 +211,20 @@ export default function SmartSubscriptionInsights2({ subscriptions }) {
               </p>
             ) : (
               <ul className="m2-insights-list" id="insights-messages-list">
-                {messages.map(msg => (
-                  <li key={msg.id} className="m2-insight-item">
-                    <span className="m2-insight-item__icon" aria-hidden="true">{msg.icon}</span>
-                    <div className="m2-insight-item__text-wrap">
-                      <strong className="m2-insight-item__title">{msg.title}</strong>
-                      <p className="m2-insight-item__desc">{msg.description}</p>
-                    </div>
-                  </li>
-                ))}
+                {messages.map(msg => {
+                  const MsgIcon = INSIGHT_ICONS[msg.id] || Sparkles
+                  return (
+                    <li key={msg.id} className="m2-insight-item">
+                      <span className="m2-insight-item__icon" aria-hidden="true">
+                        <MsgIcon size={16} />
+                      </span>
+                      <div className="m2-insight-item__text-wrap">
+                        <strong className="m2-insight-item__title">{msg.title}</strong>
+                        <p className="m2-insight-item__desc">{msg.description}</p>
+                      </div>
+                    </li>
+                  )
+                })}
               </ul>
             )}
           </div>

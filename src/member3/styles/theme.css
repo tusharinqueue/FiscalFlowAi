@@ -1,0 +1,331 @@
+/* ============================================================================
+   theme.css – Global Spatial Glassmorphism Design Tokens (GlassyDashboard UI)
+   ============================================================================
+   Unified warm espresso (dark) and warm linen/sand (light) spatial palette
+   shared across Member 1, Member 2, Member 3, Member 4, and GlassyDashboard.
+   ============================================================================ */
+
+/* ── Dark Theme (Default) ─────────────────────────────────────────────────── */
+:root,
+[data-theme="dark"] {
+  --gd-canvas: #40322b;
+  --gd-ink: #fff6e9;
+  --gd-muted: #e5d5c7;
+  --gd-line: rgb(243 221 198 / 19%);
+  --gd-grid: rgb(243 221 198 / 19%);
+  --gd-rim: rgb(255 236 212 / 31%);
+  --gd-edge-light: rgb(255 242 225 / 49%);
+  --gd-edge-shade: rgb(11 6 5 / 30%);
+  --gd-gloss: rgb(255 237 213 / 13%);
+  --gd-frame: rgb(42 31 29 / 52%);
+  --gd-rail: rgb(45 32 30 / 64%);
+  --gd-card: rgb(47 36 34 / 58%);
+  --gd-card-light: rgb(106 88 81 / 30%);
+  --gd-raised: rgb(80 67 61 / 86%);
+  --gd-inner: rgb(78 61 56 / 52%);
+  --gd-surface: #3b302c;
+  --gd-track: rgb(245 226 212 / 16%);
+  --gd-primary: #f3ddca;
+  --gd-primary-ink: #231a16;
+  --gd-pick: #f9eee0;
+  --gd-pick-ink: #241b17;
+  --gd-coral: #ff9177;
+  --gd-teal: #75dac0;
+  --gd-ochre: #f1be58;
+  --gd-graph-ink: #e7d9cd;
+  --gd-focus: #f9bf9b;
+  --gd-dark-shadow: 10 4 3;
+
+  /* Mapped --m1-* variables consumed across all module stylesheets */
+  --m1-bg-base: #40322b;
+  --m1-bg-body: #40322b;
+  --m1-bg-surface: #3b302c;
+  --m1-surface: #3b302c;
+  --m1-bg-card: rgb(47 36 34 / 58%);
+  --m1-bg-card-hover: rgb(80 67 61 / 78%);
+  --m1-border: rgb(255 236 212 / 24%);
+  --m1-border-strong: rgb(255 236 212 / 36%);
+
+  --m1-text: #fff6e9;
+  --m1-text-primary: #fff6e9;
+  --m1-text-secondary: #e5d5c7;
+  --m1-text-muted: rgb(229 213 199 / 70%);
+  --m1-text-inverse: #231a16;
+
+  --m1-accent: #1e7461;
+  --m1-accent-light: #75dac0;
+  --m1-accent-glow: rgb(117 218 192 / 28%);
+
+  --m1-income: #75dac0;
+  --m1-income-bg: rgb(117 218 192 / 15%);
+  --m1-income-glow: rgb(117 218 192 / 30%);
+
+  --m1-expense: #ff9177;
+  --m1-expense-bg: rgb(255 145 119 / 15%);
+  --m1-expense-glow: rgb(255 145 119 / 30%);
+
+  --m1-balance-pos: #75dac0;
+  --m1-balance-neg: #ff9177;
+
+  --m1-gold: #f1be58;
+  --m1-gold-bg: rgb(241 190 88 / 16%);
+
+  --m1-blue: #75dac0;
+  --m1-blue-bg: rgb(117 218 192 / 14%);
+
+  /* Category palette */
+  --m1-cat-food: #f1be58;
+  --m1-cat-food-bg: rgb(241 190 88 / 16%);
+  --m1-cat-transport: #75dac0;
+  --m1-cat-transport-bg: rgb(117 218 192 / 16%);
+  --m1-cat-shopping: #ff9177;
+  --m1-cat-shopping-bg: rgb(255 145 119 / 16%);
+  --m1-cat-entertain: #f3ddca;
+  --m1-cat-entertain-bg: rgb(243 221 202 / 16%);
+  --m1-cat-bills: #f1be58;
+  --m1-cat-bills-bg: rgb(241 190 88 / 16%);
+  --m1-cat-salary: #75dac0;
+  --m1-cat-salary-bg: rgb(117 218 192 / 16%);
+  --m1-cat-other: #e5d5c7;
+  --m1-cat-other-bg: rgb(229 213 199 / 14%);
+
+  /* Navbar */
+  --m1-nav-bg: rgb(45 32 30 / 64%);
+  --m1-nav-border: rgb(255 236 212 / 31%);
+
+  /* Scrollbar */
+  --m1-scrollbar-track: transparent;
+  --m1-scrollbar-thumb: rgb(243 221 198 / 26%);
+
+  /* Shadows */
+  --m1-shadow-card: inset 0 1px 1px rgb(255 242 225 / 42%), inset 0 -1px 1px rgb(11 6 5 / 30%), 0 6px 18px rgb(10 4 3 / 16%);
+  --m1-shadow-hover: inset 0 1px 1px rgb(255 242 225 / 55%), 0 12px 28px rgb(10 4 3 / 24%);
+  --m1-shadow-modal: 0 20px 80px rgb(10 4 3 / 48%);
+
+  /* Input / form */
+  --m1-input-bg: rgb(78 61 56 / 52%);
+  --m1-input-border: rgb(243 221 198 / 22%);
+  --m1-input-focus: #f9bf9b;
+}
+
+/* ── Light Theme ──────────────────────────────────────────────────────────── */
+[data-theme="light"] {
+  --gd-canvas: #ab8e76;
+  --gd-ink: #25201e;
+  --gd-muted: #423731;
+  --gd-line: rgb(74 49 33 / 16%);
+  --gd-grid: rgb(74 49 33 / 19%);
+  --gd-rim: rgb(255 253 246 / 56%);
+  --gd-edge-light: rgb(255 254 247 / 86%);
+  --gd-edge-shade: rgb(57 40 28 / 19%);
+  --gd-gloss: rgb(255 251 242 / 46%);
+  --gd-frame: rgb(247 234 219 / 34%);
+  --gd-rail: rgb(241 222 206 / 58%);
+  --gd-card: rgb(250 242 232 / 58%);
+  --gd-card-light: rgb(255 251 245 / 42%);
+  --gd-raised: rgb(255 249 243 / 86%);
+  --gd-inner: rgb(255 250 245 / 48%);
+  --gd-surface: #f6ece2;
+  --gd-track: rgb(81 49 32 / 14%);
+  --gd-primary: #261e1b;
+  --gd-primary-ink: #fffaf5;
+  --gd-pick: #fff9f3;
+  --gd-pick-ink: #241b17;
+  --gd-coral: #a43c27;
+  --gd-teal: #09644f;
+  --gd-ochre: #996300;
+  --gd-graph-ink: #40332d;
+  --gd-focus: #194b48;
+  --gd-dark-shadow: 35 21 14;
+
+  --m1-bg-base: #ab8e76;
+  --m1-bg-body: #ab8e76;
+  --m1-bg-surface: #f6ece2;
+  --m1-surface: #f6ece2;
+  --m1-bg-card: rgb(250 242 232 / 58%);
+  --m1-bg-card-hover: rgb(255 249 243 / 86%);
+  --m1-border: rgb(255 253 246 / 56%);
+  --m1-border-strong: rgb(74 49 33 / 22%);
+
+  --m1-text: #25201e;
+  --m1-text-primary: #25201e;
+  --m1-text-secondary: #423731;
+  --m1-text-muted: rgb(66 55 49 / 72%);
+  --m1-text-inverse: #fffaf5;
+
+  --m1-accent: #09644f;
+  --m1-accent-light: #09644f;
+  --m1-accent-glow: rgb(9 100 79 / 22%);
+
+  --m1-income: #09644f;
+  --m1-income-bg: rgb(9 100 79 / 12%);
+  --m1-income-glow: rgb(9 100 79 / 22%);
+
+  --m1-expense: #a43c27;
+  --m1-expense-bg: rgb(164 60 39 / 12%);
+  --m1-expense-glow: rgb(164 60 39 / 22%);
+
+  --m1-balance-pos: #09644f;
+  --m1-balance-neg: #a43c27;
+
+  --m1-gold: #996300;
+  --m1-gold-bg: rgb(153 99 0 / 13%);
+
+  --m1-blue: #09644f;
+  --m1-blue-bg: rgb(9 100 79 / 12%);
+
+  /* Category palette */
+  --m1-cat-food: #996300;
+  --m1-cat-food-bg: rgb(153 99 0 / 13%);
+  --m1-cat-transport: #09644f;
+  --m1-cat-transport-bg: rgb(9 100 79 / 13%);
+  --m1-cat-shopping: #a43c27;
+  --m1-cat-shopping-bg: rgb(164 60 39 / 13%);
+  --m1-cat-entertain: #40332d;
+  --m1-cat-entertain-bg: rgb(64 51 45 / 12%);
+  --m1-cat-bills: #996300;
+  --m1-cat-bills-bg: rgb(153 99 0 / 13%);
+  --m1-cat-salary: #09644f;
+  --m1-cat-salary-bg: rgb(9 100 79 / 13%);
+  --m1-cat-other: #423731;
+  --m1-cat-other-bg: rgb(66 55 49 / 12%);
+
+  /* Navbar */
+  --m1-nav-bg: rgb(241 222 206 / 58%);
+  --m1-nav-border: rgb(255 253 246 / 56%);
+
+  /* Scrollbar */
+  --m1-scrollbar-track: transparent;
+  --m1-scrollbar-thumb: rgb(74 49 33 / 24%);
+
+  /* Shadows */
+  --m1-shadow-card: inset 0 1px 1px rgb(255 254 247 / 84%), inset 0 -1px 1px rgb(57 40 28 / 16%), 0 6px 18px rgb(35 21 14 / 10%);
+  --m1-shadow-hover: inset 0 1px 1px rgb(255 254 247 / 90%), 0 10px 24px rgb(35 21 14 / 16%);
+  --m1-shadow-modal: 0 20px 80px rgb(35 21 14 / 36%);
+
+  /* Input / form */
+  --m1-input-bg: rgb(255 250 245 / 54%);
+  --m1-input-border: rgb(74 49 33 / 18%);
+  --m1-input-focus: #194b48;
+}
+
+/* ── Shared Animation & Layout Tokens ─────────────────────────────────────── */
+:root {
+  --m1-transition-fast: 150ms ease;
+  --m1-transition-base: 240ms ease;
+  --m1-transition-slow: 400ms ease;
+  --m1-radius-sm: 10px;
+  --m1-radius-md: 14px;
+  --m1-radius-lg: 20px;
+  --m1-radius-xl: 34px;
+  --m1-radius-pill: 9999px;
+}
+
+/* ── Global Spatial Backdrop & Stage Shell ────────────────────────────────── */
+.ff-spatial-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.ff-spatial-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 60%;
+  filter: sepia(0.22) saturate(0.78) brightness(0.86);
+  transform: translateZ(0);
+  will-change: transform;
+  backface-visibility: hidden;
+  transition: filter 0.3s ease;
+}
+
+[data-theme="dark"] .ff-spatial-bg {
+  filter: sepia(0.15) saturate(0.75) brightness(0.58);
+}
+
+.ff-spatial-veil {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(116deg, rgb(73 48 37 / 35%), transparent 43%, rgb(162 101 63 / 24%) 76%, transparent 100%),
+    linear-gradient(0deg, rgb(53 33 25 / 34%), transparent 58%);
+}
+
+.ff-spatial-shell {
+  width: min(calc(100% - 100px), 1380px);
+  margin: 0 auto;
+  padding: 20px 0 36px;
+}
+
+.ff-spatial-stage-wrap {
+  position: relative;
+  margin-top: 14px;
+}
+
+.ff-spatial-stage {
+  position: relative;
+  isolation: isolate;
+  color: var(--gd-ink);
+  border: 1px solid var(--gd-rim);
+  border-radius: 34px;
+  background:
+    linear-gradient(148deg, var(--gd-gloss), transparent 19% 77%, color-mix(in srgb, var(--gd-gloss) 48%, transparent)),
+    var(--gd-frame);
+  box-shadow:
+    inset 1px 1px 1px var(--gd-edge-light),
+    inset -1px -1px 1px var(--gd-edge-shade),
+    inset 0 0 7px var(--gd-gloss),
+    0 1px 3px rgb(var(--gd-dark-shadow) / 17%),
+    0 22px 72px rgb(var(--gd-dark-shadow) / 22%);
+}
+
+/* Keep backdrop-filter on ::before so position: fixed modals inside pages stay viewport-centered */
+.ff-spatial-stage::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  pointer-events: none;
+  backdrop-filter: blur(12px) saturate(1.24);
+  -webkit-backdrop-filter: blur(12px) saturate(1.24);
+}
+
+/* ── Page Wrapper Layout ─────────────────────────────────────────────────── */
+.m1-page-wrapper {
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: clamp(22px, 2.4vw, 36px) clamp(22px, 3.2vw, 48px);
+  width: 100%;
+  box-sizing: border-box;
+}
+
+@media (max-width: 1060px) {
+  .ff-spatial-shell {
+    width: calc(100% - 74px);
+  }
+}
+
+@media (max-width: 900px) {
+  .ff-spatial-shell {
+    width: calc(100% - 20px);
+    padding: 10px 0 calc(84px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .ff-spatial-stage-wrap {
+    margin-top: 10px;
+  }
+
+  .ff-spatial-stage {
+    border-radius: 24px;
+  }
+
+  .m1-page-wrapper {
+    padding: 16px 14px 20px;
+  }
+}

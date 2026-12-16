@@ -1,4 +1,5 @@
-import { useMemo, useRef, useState } from 'react'
+import { useCallback, useMemo, useRef, useState } from 'react'
+import { Inbox, RefreshCw, Search } from 'lucide-react'
 import { useTransactions } from '../../shared/hooks/useTransactions'
 import { useLocalStorage2 } from '../hooks/useLocalStorage2'
 import DeleteConfirmModal2 from '../components/DeleteConfirmModal2'
@@ -93,7 +94,7 @@ export default function Subscriptions2() {
     })
   }
 
-  const openEditModal = subscription => {
+  const openEditModal = useCallback(subscription => {
     isSubmittingRef.current = false
     const billingCycle = subscription.billingCycle || 'Monthly'
     const startDate = subscription.startDate || ''
@@ -119,7 +120,7 @@ export default function Subscriptions2() {
           ''
       }
     })
-  }
+  }, [])
 
   const updateForm = event => {
     const { name, value } = event.target
@@ -208,7 +209,9 @@ export default function Subscriptions2() {
       <header className="m2-header">
         <div className="m2-header__left">
           <h1 className="m2-header__title" id="subscriptions-heading">
-            <span className="m2-header__icon" aria-hidden="true">🔁</span>
+            <span className="m2-header__icon" aria-hidden="true">
+              <RefreshCw size={22} />
+            </span>
             Subscriptions
           </h1>
           <p className="m2-header__subtitle">
@@ -260,7 +263,7 @@ export default function Subscriptions2() {
       {subscriptions.length === 0 ? (
         <section className="m2-empty-card" id="subscriptions-empty-state">
           <div className="m2-empty-card__icon-wrapper" aria-hidden="true">
-            <span>📬</span>
+            <Inbox size={32} />
           </div>
           <h2 className="m2-empty-card__title">No subscriptions added yet.</h2>
           <p className="m2-empty-card__description">
@@ -279,7 +282,9 @@ export default function Subscriptions2() {
         </section>
       ) : filteredSubscriptions.length === 0 ? (
         <section className="m2-empty-search" id="subscriptions-no-results">
-          <div className="m2-empty-search__icon" aria-hidden="true">🔎</div>
+          <div className="m2-empty-search__icon" aria-hidden="true">
+            <Search size={32} />
+          </div>
           <h3 className="m2-empty-search__title">No matching subscriptions</h3>
           <p className="m2-empty-search__desc">
             No subscriptions match your current search or filter criteria.

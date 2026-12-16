@@ -1,4 +1,6 @@
-import { CATEGORY_ICONS, getRenewalStatus } from '../utils/subscriptionUtils2'
+import { Calendar, CalendarClock } from 'lucide-react'
+import { CategoryIcon } from '../../components/ui/category-icon'
+import { getRenewalStatus } from '../utils/subscriptionUtils2'
 
 export default function UpcomingRenewals2({ activeRenewals, totalSubscriptionsCount }) {
   return (
@@ -6,7 +8,7 @@ export default function UpcomingRenewals2({ activeRenewals, totalSubscriptionsCo
       <div className="m2-renewals-section__header">
         <div>
           <h2 className="m2-renewals-section__title">
-            <span aria-hidden="true">📅</span>
+            <Calendar size={18} aria-hidden="true" />
             Upcoming Renewals
           </h2>
           <p className="m2-renewals-section__subtitle">
@@ -17,7 +19,9 @@ export default function UpcomingRenewals2({ activeRenewals, totalSubscriptionsCo
 
       {activeRenewals.length === 0 ? (
         <div className="m2-renewals-empty" id="upcoming-renewals-empty">
-          <span className="m2-renewals-empty__icon" aria-hidden="true">🗓️</span>
+          <span className="m2-renewals-empty__icon" aria-hidden="true">
+            <CalendarClock size={26} />
+          </span>
           <p className="m2-renewals-empty__text">
             {totalSubscriptionsCount === 0
               ? 'No subscriptions added yet.'
@@ -45,7 +49,7 @@ export default function UpcomingRenewals2({ activeRenewals, totalSubscriptionsCo
               <div className="m2-renewal-row" key={sub.id} id={`renewal-row-${sub.id}`}>
                 <div className="m2-renewal-row__name-col">
                   <span className="m2-renewal-row__icon" aria-hidden="true">
-                    {CATEGORY_ICONS[sub.category] || '💳'}
+                    <CategoryIcon category={sub.category} size={16} />
                   </span>
                   <div>
                     <span className="m2-renewal-row__name">{sub.name}</span>

@@ -7,12 +7,12 @@ import Button4 from './Button4'
 import { INVESTMENT_TIERS, calculateMonthlySip } from '../utils/investmentMath4'
 
 const ICON_OPTIONS = [
-  { value: '🎯', label: '🎯 Target / Milestone' },
-  { value: '🏦', label: '🏦 Emergency / Bank Fund' },
-  { value: '✈️', label: '✈️ Vacation / Travel' },
-  { value: '🚗', label: '🚗 Vehicle / Downpayment' },
-  { value: '🏠', label: '🏠 Real Estate / Home' },
-  { value: '💻', label: '💻 Electronics / Tech' }
+  { value: 'target', label: 'Target / Milestone' },
+  { value: 'bank', label: 'Emergency / Bank Fund' },
+  { value: 'travel', label: 'Vacation / Travel' },
+  { value: 'car', label: 'Vehicle / Downpayment' },
+  { value: 'home', label: 'Real Estate / Home' },
+  { value: 'tech', label: 'Electronics / Tech' }
 ]
 
 const UNIT_OPTIONS = [
@@ -72,8 +72,8 @@ export default function CreateGoalModal4({
     >
       <div className="modal-content">
         <h2 id="m4-create-goal-title" style={{ marginBottom: '6px' }}>Create New Goal</h2>
-        <p style={{ color: '#8899bb', fontSize: '13px', marginBottom: '20px' }}>
-          Built using reusable form input components with field validation strategies.
+        <p style={{ color: 'var(--gd-muted)', fontSize: '13px', marginBottom: '20px' }}>
+          Set your target amount, timeline, and monthly savings plan.
         </p>
 
         <form onSubmit={onSubmit} noValidate>
@@ -147,7 +147,7 @@ export default function CreateGoalModal4({
 
           {previewCards && (
             <div className="preview-investments">
-              <h4 style={{ marginBottom: '10px', color: '#8899bb', fontSize: '13px', textTransform: 'uppercase' }}>
+              <h4 style={{ marginBottom: '10px', color: 'var(--gd-muted)', fontSize: '13px', textTransform: 'uppercase' }}>
                 To reach {formatMoney(Number(newGoal.target))} in {newGoal.timeframeValue} {newGoal.timeframeUnit}, invest monthly:
               </h4>
               <div className="preview-grid">

@@ -1,6 +1,7 @@
 // Ye main Financial Goals dashboard page hai: yahan saare goals, summary cards, smart risk alerts aur lazy-loaded Create Goal modal milte hain
 import React, { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
+import { AlertCircle, AlertTriangle, CheckCircle2, X } from 'lucide-react'
 import { useGoals4 } from '../hooks/useGoals4'
 import { withGoalsProvider } from '../components/withGoalsProvider4'
 import { useAlerts4 } from '../hooks/useAlerts4'
@@ -14,7 +15,7 @@ const CreateGoalModal4 = lazy(() => import('../components/CreateGoalModal4'))
 
 const INITIAL_GOAL_FORM = {
   title: '',
-  icon: '🎯',
+  icon: 'target',
   target: '',
   timeframeValue: '',
   timeframeUnit: 'years',
@@ -101,8 +102,8 @@ function GoalsPage4Base() {
       <header className="goals-header">
         <div>
           <h2>Financial Goals</h2>
-          <span style={{ fontSize: '13px', color: '#8899bb' }}>
-            Managed via <strong>React Context API</strong> &amp; <strong>Zustand Store</strong>
+          <span style={{ fontSize: '13px', color: 'var(--gd-muted)' }}>
+            Plan, track, and fund your savings targets.
           </span>
         </div>
         <Button4 variant="primary" onClick={openModal} icon="+">Create Goal</Button4>
@@ -110,7 +111,7 @@ function GoalsPage4Base() {
 
       <section className="alert-filters-bar" aria-label="Risk alert filters">
         <div className="alert-filters">
-          <span style={{ fontSize: '12px', color: '#64748b', marginRight: '6px', alignSelf: 'center' }}>Alerts:</span>
+          <span style={{ fontSize: '12px', color: 'var(--gd-muted)', marginRight: '6px', alignSelf: 'center' }}>Alerts:</span>
           {ALERT_FILTERS.map((filter) => (
             <button
               key={filter}
@@ -131,26 +132,31 @@ function GoalsPage4Base() {
 
       {alerts.length > 0 && (
         <section className="alerts-container" aria-label="Goal notifications">
-          {alerts.map((a) => (
-            <div key={a.id} className={`goal-alert ${a.type}`} role="status">
-              <div className="alert-body">
-                <span className="alert-icon" aria-hidden="true">{a.icon}</span>
-                <div><strong>{a.title}: </strong><span>{a.message}</span></div>
+          {alerts.map((a) => {
+            const AlertIcon = a.type === 'celebration' ? CheckCircle2 : a.type === 'overdue' ? AlertCircle : AlertTriangle
+            return (
+              <div key={a.id} className={`goal-alert ${a.type}`} role="status">
+                <div className="alert-body">
+                  <span className="alert-icon" aria-hidden="true">
+                    <AlertIcon size={17} />
+                  </span>
+                  <div><strong>{a.title}: </strong><span>{a.message}</span></div>
+                </div>
+                <div className="alert-actions">
+                  <Link to={`/goals/${a.goalId}`} className="alert-link">View Goal →</Link>
+                  <button
+                    type="button"
+                    className="alert-dismiss"
+                    onClick={() => dismissAlert(a.id)}
+                    title="Dismiss alert"
+                    aria-label={`Dismiss ${a.title}`}
+                  >
+                    <X size={14} aria-hidden="true" />
+                  </button>
+                </div>
               </div>
-              <div className="alert-actions">
-                <Link to={`/goals/${a.goalId}`} className="alert-link">View Goal →</Link>
-                <button
-                  type="button"
-                  className="alert-dismiss"
-                  onClick={() => dismissAlert(a.id)}
-                  title="Dismiss (Zustand Action)"
-                  aria-label={`Dismiss ${a.title}`}
-                >
-                  ✕
-                </button>
-              </div>
-            </div>
-          ))}
+            )
+          })}
         </section>
       )}
 
@@ -161,11 +167,11 @@ function GoalsPage4Base() {
         </div>
         <div className="summary-card">
           <div className="summary-title">Total Target</div>
-          <div className="summary-value" style={{ color: '#f0f0f0' }}>{formatMoney(totalTarget)}</div>
+          <div className="summary-value" style={{ color: 'var(--gd-ink)' }}>{formatMoney(totalTarget)}</div>
         </div>
         <div className="summary-card">
           <div className="summary-title">Goals Completed</div>
-          <div className="summary-value" style={{ color: '#34d399' }}>{goalsCompleted}</div>
+          <div className="summary-value" style={{ color: 'var(--gd-teal)' }}>{goalsCompleted}</div>
         </div>
       </section>
 

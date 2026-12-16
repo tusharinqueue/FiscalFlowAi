@@ -1,4 +1,4 @@
-import { useMemo, useCallback } from 'react'
+import { useMemo, useCallback, useEffect } from 'react'
 import { useLocalStorage } from '../hooks/useLocalStorage'
 import {
   calculateTotalIncome,
@@ -10,6 +10,17 @@ import { TransactionsContext } from './transactionsContextDef'
 export function TransactionsProvider({ children }) {
   // Backed by existing 'm1-transactions' storage key with safe lazy initialization
   const [transactions, setTransactions] = useLocalStorage('m1-transactions', [])
+
+  // Keep Dashboard synced when REST / fallback API updates 'm1-transactions'
+  useEffect(() => {
+    function handleExternalUpdate(event) {
+      if (Array.isArray(event?.detail)) {
+        setTransactions(event.detail)
+      }
+    }
+    window.addEventListener('m1-transactions-updated', handleExternalUpdate)
+    return () => window.removeEventListener('m1-transactions-updated', handleExternalUpdate)
+  }, [setTransactions])
 
   // Add a new transaction (prepended, newest first)
   const addTransaction = useCallback((newTxn) => {

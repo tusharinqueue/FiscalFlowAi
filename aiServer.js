@@ -63,7 +63,7 @@ function readBody(req) {
 }
 
 async function callGemini(prompt) {
-  const apiKey = loadEnvKey('GEMINI_API_KEY')
+  const apiKey = loadEnvKey('GEMINI_API_KEY') || loadEnvKey('VITE_GEMINI_API_KEY')
   if (!apiKey || apiKey === 'your_gemini_api_key_here') {
     const err = new Error('GEMINI_API_KEY is not set in .env')
     err.statusCode = 500

@@ -2,21 +2,35 @@
 // MeTab.jsx – Personal Debt & Credit Summary Across All Groups
 // ============================================================================
 //
-// 🎓 HOW TO EXPLAIN TO PROFESSOR:
-// 1. "While GroupDetail shows a single group's finances, MeTab aggregates the user's
-//     overall financial standing across ALL groups they belong to."
-// 2. "It answers three vital questions for the user:
-//      - How much do I owe in total? ('You owe')
-//      - How much do friends owe me? ('You get back')
-//      - What is my net balance overall? ('Net balance' = toGet - owed)"
-// 3. "We use `useEffect` on mount to automatically discover who the logged-in user is
-//     (reading from `localStorage`), and calculate the totals in real-time."
+// 🎓 HOW TO EXPLAIN TO PROFESSOR (Member 3):
+// 1. CONTEXT API INTEGRATION:
+//    "MeTab consumes `useSplitwise()` from our `SplitwiseContext`.
+//     It directly receives the global `groups` array without needing props!"
+//
+// 2. FORM HANDLING IN REACT:
+//    "The user identity form uses `<form onSubmit={handleSaveName}>` with
+//     `e.preventDefault()` to prevent page reloading, and binds controlled inputs."
+//
+// 3. CROSS-GROUP AGGREGATION:
+//    - Answers: 'How much do I owe?' & 'How much do friends owe me?'
+//    - Calculates overall net balance (`toGet - owed`).
 // ============================================================================
 
-import React, { useState, useEffect } from 'react'
+import React, { useMemo, useState, useEffect } from 'react'
+import { Check } from 'lucide-react'
+import { useSplitwise } from '../context/SplitwiseContext'
+import { applyExpenseToBalances } from '../utils/splitBalances'
 import '../styles/splitwise.css'
 
-export default function MeTab({ groups }) {
+const EMPTY_GROUPS = []
+
+export default function MeTab({ groups: propGroups }) {
+  // --------------------------------------------------------------------------
+  // CONTEXT CONSUMPTION (React Context API)
+  // --------------------------------------------------------------------------
+  const context = useSplitwise()
+  const groups = propGroups ?? context.groups ?? EMPTY_GROUPS
+
   // --------------------------------------------------------------------------
   // STATE MANAGEMENT
   // --------------------------------------------------------------------------
@@ -47,9 +61,10 @@ export default function MeTab({ groups }) {
   }, []) // Empty dependency array: runs only once when component mounts
 
   // --------------------------------------------------------------------------
-  // USER IDENTITY ACTIONS
+  // FORM HANDLING: Save User Display Name
   // --------------------------------------------------------------------------
-  function saveName() {
+  function handleSaveName(e) {
+    if (e && e.preventDefault) e.preventDefault() // Prevent browser reload
     const trimmed = nameInput.trim()
     if (!trimmed) return
     setMyName(trimmed)
@@ -62,56 +77,49 @@ export default function MeTab({ groups }) {
     localStorage.removeItem('m3-myname')
   }
 
-  // --------------------------------------------------------------------------
-  // 📊 CROSS-GROUP AGGREGATION ALGORITHM
-  // --------------------------------------------------------------------------
-  // Iterates over every group in the app:
-  // 1. Checks if `myName` is a member of that group.
-  // 2. Calculates balances within that group.
-  // 3. Accumulates how much `myName` owes or gets back across all groups.
-  function myTotals() {
-    let owed = 0
-    let toGet = 0
-    const list = [] // Individual breakdown per group
+  // Cross-group aggregation memoized on groups and myName
+  const { owed, toGet, list } = useMemo(() => {
+    if (!myName) return { owed: 0, toGet: 0, list: [] }
+
+    let totalOwed = 0
+    let totalToGet = 0
+    const breakdown = []
 
     groups.forEach(group => {
-      // Skip groups where this user is not a participant
       if (!group.members.includes(myName)) return
 
-      // Compute balance map for this group
       const balances = {}
       group.members.forEach(m => { balances[m] = 0 })
 
       group.expenses.forEach(exp => {
-        const share = exp.amount / exp.splitAmong.length
-        exp.splitAmong.forEach(member => {
-          if (member !== exp.paidBy) {
-            balances[member] -= share
-            balances[exp.paidBy] += share
-          }
-        })
+        applyExpenseToBalances(balances, exp)
       })
 
-      // Extract this user's balance in this specific group
       const myGroupBalance = balances[myName] || 0
 
-      // Only list groups where there is an unsettled balance (> 1 paisa)
       if (Math.abs(myGroupBalance) > 0.01) {
-        list.push({ name: group.name, balance: myGroupBalance })
+        breakdown.push({ name: group.name, balance: myGroupBalance })
         if (myGroupBalance > 0) {
-          toGet += myGroupBalance
+          totalToGet += myGroupBalance
         } else {
-          owed += Math.abs(myGroupBalance)
+          totalOwed += Math.abs(myGroupBalance)
         }
       }
     })
 
-    return { owed, toGet, list }
-  }
+    return { owed: totalOwed, toGet: totalToGet, list: breakdown }
+  }, [groups, myName])
 
   if (!myName) {
     const storedUser = localStorage.getItem('m1-user')
-    const suggested = storedUser ? JSON.parse(storedUser)?.name : ''
+    let suggested = ''
+    if (storedUser) {
+      try {
+        suggested = JSON.parse(storedUser)?.name || ''
+      } catch {
+        suggested = ''
+      }
+    }
 
     return (
       <div className="m3-section m3-onboarding-card">
@@ -144,21 +152,21 @@ export default function MeTab({ groups }) {
           </div>
         )}
 
-        <div className="member-row">
+        {/* Semantic Form with onSubmit and e.preventDefault() */}
+        <form className="member-row" onSubmit={handleSaveName}>
           <input
             type="text"
+            id="m3-name-input"
             placeholder="Or type a different name"
             value={nameInput}
             onChange={e => setNameInput(e.target.value)}
-            onKeyDown={e => e.key === 'Enter' && saveName()}
           />
-          <button className="btn-add-member" onClick={saveName}>Save</button>
-        </div>
+          <button type="submit" className="btn-add-member">Save</button>
+        </form>
       </div>
     )
   }
 
-  const { owed, toGet, list } = myTotals()
   const net = toGet - owed
 
   return (
@@ -166,7 +174,7 @@ export default function MeTab({ groups }) {
       <div className="m3-section">
         <div className="m3-me-header">
           <div>
-            <h2>Hi, {myName} 👋</h2>
+            <h2>Hi, {myName}</h2>
             <p style={{ margin: '4px 0 0', fontSize: '13px', color: 'var(--m1-text-secondary)' }}>
               Here is your combined split balance across {groups.length} group{groups.length !== 1 ? 's' : ''}.
             </p>
@@ -223,10 +231,10 @@ export default function MeTab({ groups }) {
 
       {list.length === 0 && (
         <div className="m3-section m3-onboarding-card">
-          <div className="m3-onboard-icon-badge" style={{ background: 'rgba(16, 185, 129, 0.15)', color: '#34d399' }} aria-hidden="true">
-            ✓
+          <div className="m3-onboard-icon-badge" style={{ background: 'var(--m1-income-bg)', color: 'var(--gd-teal)' }} aria-hidden="true">
+            <Check size={24} />
           </div>
-          <h3 className="m3-onboard-title">All settled up! 🎉</h3>
+          <h3 className="m3-onboard-title">All settled up</h3>
           <p className="m3-onboard-sub">
             You don't owe anyone and no one owes you in any group right now.
           </p>

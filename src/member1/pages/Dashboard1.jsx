@@ -4,10 +4,13 @@
 // Transactions1.jsx saves) and displays summary cards, recent transactions,
 // and a category spending breakdown.
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useMemo } from 'react'
 import { Link } from 'react-router-dom'
+import { Inbox, Moon, Receipt, Sun, Sunset } from 'lucide-react'
 import { useAuth } from '../../shared/hooks/useAuth'
 import { useTransactions } from '../../shared/hooks/useTransactions'
+import { CategoryIcon } from '../../components/ui/category-icon'
+import { applyExpenseToBalances } from '../../member3/utils/splitBalances'
 import '../styles/theme1.css'
 import '../styles/dash1.css'
 
@@ -31,9 +34,9 @@ function formatDate(dateStr) {
 // Helper: time-based greeting 
 function getGreeting() {
   const hour = new Date().getHours()
-  if (hour < 12) return { text: 'Good Morning' }
-  if (hour < 17) return { text: 'Good Afternoon' }
-  return { text: 'Good Evening' }
+  if (hour < 12) return { text: 'Good Morning', Icon: Sun }
+  if (hour < 17) return { text: 'Good Afternoon', Icon: Sunset }
+  return { text: 'Good Evening', Icon: Moon }
 }
 
 //   Helper: get today's date in a readable format 
@@ -72,44 +75,33 @@ export default function Dashboard1() {
   }, [])
 
 
-  //   Calculate Savings  
-  // Savings = how much you kept (0 if you overspent)
-  // If balance is negative, you didn't save anything, so savings = 0
   const savings = totalBalance > 0 ? totalBalance : 0
 
+  const recentTransactions = useMemo(
+    () =>
+      [...transactions]
+        .sort((a, b) => new Date(b.date) - new Date(a.date))
+        .slice(0, 5),
+    [transactions],
+  )
 
-  //   Recent Transactions  
-  // Step 1: [...transactions] makes a copy so we don't change the original
-  // Step 2: sort() orders by date, newest first
-  // Step 3: slice(0, 5) takes only the first 5
-  const recentTransactions = [...transactions]
-    .sort((a, b) => new Date(b.date) - new Date(a.date))
-    .slice(0, 5)
-
-
-  //   Category Spending   
-  // We want to show how much was spent in each category.
-  // Step 1: Start with an empty object {}
-  // Step 2: Loop through expense transactions
-  // Step 3: Add each transaction's amount to its category total
-  const categorySpending = {}
-
-  transactions
-    .filter(transaction => transaction.type === 'expense')
-    .forEach(transaction => {
-      const cat = transaction.category || 'Other'
-      // If this category hasn't appeared yet, start at 0, then add
-      categorySpending[cat] = (categorySpending[cat] || 0) + transaction.amount
-    })
-
-  // Convert to an array of [category, amount] pairs and sort by amount (highest first)
-  const categoryList = Object.entries(categorySpending)
-    .sort(([, a], [, b]) => b - a)
-
-  // The highest category amount – used to calculate bar width percentages
-  const maxCategoryAmount = categoryList.length > 0 ? categoryList[0][1] : 1
+  const { categoryList, maxCategoryAmount } = useMemo(() => {
+    const categorySpending = {}
+    transactions
+      .filter(transaction => transaction.type === 'expense')
+      .forEach(transaction => {
+        const cat = transaction.category || 'Other'
+        categorySpending[cat] = (categorySpending[cat] || 0) + transaction.amount
+      })
+    const list = Object.entries(categorySpending).sort(([, a], [, b]) => b - a)
+    return {
+      categoryList: list,
+      maxCategoryAmount: list.length > 0 ? list[0][1] : 1,
+    }
+  }, [transactions])
 
   const greeting = getGreeting()
+  const GreetingIcon = greeting.Icon
   const displayName = user?.name || 'Friend'
   const todayDate = getTodayDate()
 
@@ -121,7 +113,7 @@ export default function Dashboard1() {
       {/*   Greeting Banner   */}
       <div className="d1-header">
         <div className="d1-header__text">
-          <p className="d1-header__greeting">{greeting.text} · Here's your financial overview</p>
+          <p className="d1-header__greeting">{greeting.text} · Financial Overview</p>
           <h1 className="d1-header__name">Hey, {displayName}</h1>
           <p className="d1-header__sub">
             {transactions.length === 0
@@ -130,12 +122,18 @@ export default function Dashboard1() {
           </p>
           <p className="d1-header__date">{todayDate}</p>
         </div>
+        <div className="d1-header__emoji" aria-hidden="true">
+          <GreetingIcon size={28} />
+        </div>
       </div>
 
 
       {/* ── If no transactions: show empty state ─────── */}
       {transactions.length === 0 && (
         <div className="d1-empty">
+          <div className="d1-empty__icon" aria-hidden="true">
+            <Inbox size={40} />
+          </div>
           <p className="d1-empty__title">No transactions yet</p>
           <p className="d1-empty__sub">Add your first transaction to see your financial summary.</p>
           {/* Link navigates to the Transactions page */}
@@ -213,6 +211,9 @@ export default function Dashboard1() {
 
                     {/*Left: title + category badge & date*/}
                     <div className="d1-txn-row__left">
+                      <div className={`d1-txn-row__icon d1-txn-row__icon--${txn.type}`}>
+                        <CategoryIcon category={txn.category} type={txn.type} size={16} />
+                      </div>
                       <div className="d1-txn-row__info">
                         <span className="d1-txn-row__title">{txn.title}</span>
                         <span className="d1-txn-row__meta d1-txn-row__meta--row">
@@ -252,7 +253,10 @@ export default function Dashboard1() {
                   return (
                     <div key={category} className="d1-cat-item" style={{ animationDelay: `${0.2 + index * 0.08}s` }}>
                       <div className="d1-cat-item__header">
-                        <span className="d1-cat-item__name">{category}</span>
+                        <span className="d1-cat-item__name" style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}>
+                          <CategoryIcon category={category} size={15} />
+                          {category}
+                        </span>
                         <span className="d1-cat-item__amount">{formatCurrency(amount)}</span>
                       </div>
                       {/* Progress bar track */}
@@ -284,13 +288,7 @@ export default function Dashboard1() {
             const bal = {}
             g.members.forEach(m => bal[m] = 0)
             g.expenses.forEach(exp => {
-              const share = exp.amount / exp.splitAmong.length
-              exp.splitAmong.forEach(m => {
-                if (m !== exp.paidBy) {
-                  bal[m] = (bal[m] || 0) - share
-                  bal[exp.paidBy] = (bal[exp.paidBy] || 0) + share
-                }
-              })
+              applyExpenseToBalances(bal, exp)
             })
             const myBal = bal[myName] || 0
             if (myBal > 0) myToGet += myBal
@@ -306,13 +304,13 @@ export default function Dashboard1() {
             </div>
             {myName && (myOwed > 0 || myToGet > 0) && (
               <div style={{ display: 'flex', gap: '10px', marginBottom: '12px' }}>
-                <div style={{ flex: 1, padding: '10px 14px', background: 'rgba(248,113,113,0.1)', borderRadius: '8px', border: '1px solid var(--m1-border)' }}>
-                  <p style={{ fontSize: '11px', color: 'var(--m1-text-secondary)', margin: '0 0 2px' }}>You owe</p>
-                  <p style={{ fontSize: '16px', fontWeight: '700', color: '#f87171', margin: 0 }}>₹{myOwed.toFixed(2)}</p>
+                <div style={{ flex: 1, padding: '10px 14px', background: 'var(--m1-expense-bg)', borderRadius: '12px', border: '1px solid var(--gd-line)' }}>
+                  <p style={{ fontSize: '11px', color: 'var(--gd-muted)', margin: '0 0 2px' }}>You owe</p>
+                  <p style={{ fontSize: '16px', fontWeight: '700', color: 'var(--gd-coral)', margin: 0 }}>₹{myOwed.toFixed(2)}</p>
                 </div>
-                <div style={{ flex: 1, padding: '10px 14px', background: 'rgba(52,211,153,0.1)', borderRadius: '8px', border: '1px solid var(--m1-border)' }}>
-                  <p style={{ fontSize: '11px', color: 'var(--m1-text-secondary)', margin: '0 0 2px' }}>You get back</p>
-                  <p style={{ fontSize: '16px', fontWeight: '700', color: '#34d399', margin: 0 }}>₹{myToGet.toFixed(2)}</p>
+                <div style={{ flex: 1, padding: '10px 14px', background: 'var(--m1-income-bg)', borderRadius: '12px', border: '1px solid var(--gd-line)' }}>
+                  <p style={{ fontSize: '11px', color: 'var(--gd-muted)', margin: '0 0 2px' }}>You get back</p>
+                  <p style={{ fontSize: '16px', fontWeight: '700', color: 'var(--gd-teal)', margin: 0 }}>₹{myToGet.toFixed(2)}</p>
                 </div>
               </div>
             )}
@@ -320,6 +318,9 @@ export default function Dashboard1() {
               {recent.map(exp => (
                 <div key={exp.id} className="d1-txn-row">
                   <div className="d1-txn-row__left">
+                    <div className="d1-txn-row__icon d1-txn-row__icon--expense">
+                      <Receipt size={16} aria-hidden="true" />
+                    </div>
                     <div className="d1-txn-row__info">
                       <span className="d1-txn-row__title">{exp.title}</span>
                       <span className="d1-txn-row__meta d1-txn-row__meta--row">

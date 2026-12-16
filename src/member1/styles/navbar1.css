@@ -1,92 +1,131 @@
 /* ================================================================
-   navbar1.css – FiscalFlow AI Navbar & Mobile Bottom Tab Bar
+   navbar1.css – Spatial Top Pill Bar, Left Side Dock & Mobile Dock
    ================================================================ */
 
-/* ── Sticky Top Header (Desktop & Mobile) ──────────────────────── */
+/* ── Top Pill Header (3-Column Grid matching GlassyDashboard .gd-top) ── */
 .m1-navbar {
   position: sticky;
-  top: 0;
-  left: 0;
-  right: 0;
+  top: 14px;
   width: 100%;
   z-index: 500;
-  background: var(--m1-nav-bg);
-  border-bottom: 1px solid var(--m1-nav-border);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  display: flex;
+  border: 1px solid var(--gd-rim);
+  border-radius: 999px;
+  background:
+    linear-gradient(165deg, var(--gd-gloss), transparent 32% 73%, var(--gd-gloss)),
+    var(--gd-rail);
+  box-shadow:
+    inset 1px 1px 1px var(--gd-edge-light),
+    inset -1px -1px 1px var(--gd-edge-shade),
+    inset 0 -2px 5px var(--gd-gloss),
+    0 7px 20px rgb(var(--gd-dark-shadow) / 17%);
+  backdrop-filter: blur(15px) saturate(1.35);
+  -webkit-backdrop-filter: blur(15px) saturate(1.35);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(220px, 400px) minmax(0, 1fr);
   align-items: center;
-  justify-content: space-between;
-  padding: 0 32px;
-  height: 64px;
+  gap: 12px;
+  padding: 6px 9px 6px 13px;
+  min-height: 60px;
   box-sizing: border-box;
 }
 
-/* ── Brand Logo ───────────────────────────────────────────────── */
 .m1-navbar__logo {
   display: flex;
   align-items: center;
   gap: 10px;
   text-decoration: none;
-  color: var(--m1-text-primary);
-  flex-shrink: 0;
+  color: var(--gd-ink);
+  min-width: 0;
+  padding-inline-start: 3px;
 }
 
-.m1-navbar__logo-badge {
-  width: 32px;
-  height: 32px;
-  border-radius: 9px;
-  background: linear-gradient(135deg, var(--m1-accent), #6366f1);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  color: #ffffff;
-  box-shadow: 0 2px 10px var(--m1-accent-glow);
+.m1-navbar__logo-svg {
+  flex-shrink: 0;
+  filter: drop-shadow(0 2px 6px rgb(var(--gd-dark-shadow) / 18%));
+}
+
+.m1-navbar__logo-brand {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.1;
 }
 
 .m1-navbar__logo-text {
-  font-size: 17px;
-  font-weight: 800;
-  letter-spacing: -0.02em;
+  font-size: 12px;
+  font-weight: 850;
+  letter-spacing: 0.15em;
+  color: var(--gd-ink);
 }
 
-/* ── Desktop Navigation Links (Center) ────────────────────────── */
-.m1-desktop-nav {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-
-.m1-desktop-nav__link {
-  padding: 8px 16px;
-  border-radius: var(--m1-radius-md, 12px);
-  font-size: 14px;
-  font-weight: 500;
-  color: var(--m1-text-secondary);
-  text-decoration: none;
-  transition: all var(--m1-transition-fast, 150ms ease);
-}
-
-.m1-desktop-nav__link:hover {
-  color: var(--m1-text-primary);
-  background: var(--m1-bg-card);
-}
-
-.m1-desktop-nav__link.m1-nav-item--active {
-  color: var(--m1-accent-light);
+.m1-navbar__logo-sub {
+  font-size: 10px;
   font-weight: 600;
-  background: rgba(124, 58, 237, 0.14);
+  color: var(--gd-muted);
+  margin-top: 2px;
 }
 
-/* ── Header Right Controls: Theme Toggle + Profile Circle ─────── */
-.m1-navbar__right {
+/* ── Center Quick-Navigate Pill (.gd-ask style) ── */
+.ff-top-ask {
+  position: relative;
   display: flex;
   align-items: center;
-  gap: 14px;
+  gap: 10px;
+  min-height: 43px;
+  max-width: 100%;
+  border: 1px solid var(--gd-line);
+  border-radius: 999px;
+  background: var(--gd-inner);
+  box-shadow: inset 0 1px 0 var(--gd-gloss);
+  padding: 4px 13px 4px 9px;
+  color: var(--gd-ink);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+  transition: background 0.18s ease;
+}
+
+.ff-top-ask:hover {
+  background: var(--gd-raised);
+}
+
+.ff-top-orb {
+  flex: none;
+  width: 25px;
+  height: 25px;
+  border-radius: 50%;
+  background:
+    radial-gradient(ellipse at 32% 24%, #faf7fe 5%, #72ecf1 25%, transparent 58%),
+    radial-gradient(ellipse at 67% 54%, #e1b7f9, #815add 55%, #353467 79%);
+  box-shadow:
+    inset 0 0 0 0.75px rgb(246 245 255 / 75%),
+    inset 0 -2px 5px #604db4,
+    0 0 0 3px rgb(91 70 115 / 13%),
+    0 2px 8px rgb(71 46 113 / 35%);
+}
+
+.ff-top-prompt {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.ff-top-ask__icon {
+  margin-inline-start: auto;
+  color: var(--gd-muted);
   flex-shrink: 0;
 }
 
-/* Distinct Profile Circle Button on Top Right Corner */
+/* ── Top Right Actions ── */
+.m1-navbar__right {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
 .m1-profile-circle-btn {
   display: inline-flex;
   align-items: center;
@@ -95,81 +134,295 @@
   width: 42px;
   height: 42px;
   border-radius: 50%;
-  background: linear-gradient(135deg, var(--m1-accent, #7c3aed), #4f46e5);
-  border: 2px solid rgba(255, 255, 255, 0.18);
-  color: #ffffff;
+  background: var(--gd-inner);
+  border: 1px solid var(--gd-line);
+  color: var(--gd-ink);
   text-decoration: none;
   cursor: pointer;
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.25);
-  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+  box-shadow: inset 0 1px 0 var(--gd-gloss);
+  transition: transform 0.2s ease, background 0.2s ease, border-color 0.2s ease;
   flex-shrink: 0;
 }
 
 .m1-profile-circle-btn:hover {
-  transform: scale(1.08);
-  border-color: var(--m1-accent-light);
-  box-shadow: 0 0 16px var(--m1-accent-glow);
+  transform: scale(1.06);
+  background: var(--gd-raised);
+  border-color: var(--gd-rim);
 }
 
 .m1-profile-circle-btn--active {
-  border-color: var(--m1-accent-light) !important;
-  box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.4), 0 0 16px var(--m1-accent-glow) !important;
+  background: var(--gd-pick) !important;
+  color: var(--gd-pick-ink) !important;
+  border-color: var(--gd-rim) !important;
+  box-shadow:
+    inset 0 1px 0 white,
+    0 2px 10px rgb(var(--gd-dark-shadow) / 22%) !important;
+}
+
+.m1-profile-circle-btn--active .m1-profile-circle-btn__icon {
+  color: var(--gd-pick-ink);
 }
 
 .m1-profile-circle-btn__icon {
   display: flex;
   align-items: center;
   justify-content: center;
-  color: #ffffff;
+  color: var(--gd-ink);
 }
 
-/* Initials badge overlay on profile circle */
 .m1-profile-circle-btn__initials {
   position: absolute;
   bottom: -2px;
   right: -2px;
-  background: var(--m1-bg-surface, #0f1120);
-  border: 1.5px solid var(--m1-border-strong);
-  color: var(--m1-accent-light);
+  background: var(--gd-primary);
+  border: 1.5px solid var(--gd-surface);
+  color: var(--gd-primary-ink);
   font-size: 9px;
-  font-weight: 700;
+  font-weight: 800;
   padding: 1px 4px;
   border-radius: 999px;
   line-height: 1.1;
   letter-spacing: 0.04em;
 }
 
-/* ── Mobile Bottom Navigation Bar ─────────────────────────────── */
-.m1-bottom-nav {
-  display: none; /* hidden on desktop */
+/* ── Floating Left Side Pill Dock (Desktop, matching .gd-dock-side) ── */
+.ff-side-dock {
+  position: absolute;
+  left: -24px;
+  top: clamp(66px, 14vh, 140px);
+  z-index: 400;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 999px;
+  border: 1px solid var(--gd-rim);
+  background:
+    linear-gradient(165deg, var(--gd-gloss), transparent 32% 73%, var(--gd-gloss)),
+    var(--gd-rail);
+  box-shadow:
+    inset 1px 1px 1px var(--gd-edge-light),
+    inset -1px -1px 1px var(--gd-edge-shade),
+    inset 0 -2px 5px var(--gd-gloss),
+    0 7px 20px rgb(var(--gd-dark-shadow) / 17%);
+  backdrop-filter: blur(15px) saturate(1.35);
+  -webkit-backdrop-filter: blur(15px) saturate(1.35);
 }
 
-/* ── Responsive Behavior ──────────────────────────────────────── */
+.ff-side-dock__item {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 999px;
+  color: var(--gd-ink);
+  text-decoration: none;
+  transition: background 0.18s ease, color 0.18s ease, transform 0.18s ease;
+}
 
-/* Desktop view (> 900px) */
-@media (min-width: 901px) {
-  .m1-desktop-nav {
-    display: flex !important;
-  }
-  .m1-bottom-nav {
+.ff-side-dock__item:not(.m1-nav-item--active):hover {
+  background: var(--gd-inner);
+}
+
+.ff-side-dock__item.m1-nav-item--active {
+  background: var(--gd-pick);
+  color: var(--gd-pick-ink);
+  box-shadow:
+    inset 0 1px 0 white,
+    0 2px 7px rgb(var(--gd-dark-shadow) / 18%);
+}
+
+.ff-side-dock__tip {
+  display: none;
+  position: absolute;
+  left: calc(100% + 9px);
+  top: 50%;
+  transform: translateY(-50%);
+  white-space: nowrap;
+  pointer-events: none;
+  font-size: 11px;
+  font-weight: 750;
+  color: var(--gd-ink);
+  background: var(--gd-surface);
+  padding: 6px 10px;
+  border: 1px solid var(--gd-rim);
+  border-radius: 8px;
+  box-shadow: 0 4px 12px rgb(var(--gd-dark-shadow) / 20%);
+}
+
+.ff-side-dock__item:is(:hover, :focus-visible) .ff-side-dock__tip {
+  display: inline-block;
+}
+
+/* ── Quick Search Modal ── */
+.ff-quick-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  background: rgb(25 17 13 / 46%);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.ff-quick-modal {
+  width: min(100%, 460px);
+  background: var(--gd-surface);
+  color: var(--gd-ink);
+  border: 1px solid var(--gd-rim);
+  border-radius: 24px;
+  padding: 18px;
+  box-shadow: 0 20px 80px rgb(var(--gd-dark-shadow) / 40%);
+}
+
+.ff-quick-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+.ff-quick-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.ff-quick-head h2 {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 820;
+  letter-spacing: -0.04em;
+}
+
+.ff-quick-close {
+  width: 38px;
+  height: 38px;
+  border-radius: 999px;
+  border: 1px solid var(--gd-line);
+  background: var(--gd-inner);
+  color: var(--gd-ink);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+
+.ff-quick-close:hover {
+  background: var(--gd-raised);
+}
+
+.ff-quick-input {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 12px;
+  min-height: 44px;
+  border-radius: 12px;
+  border: 1px solid var(--gd-line);
+  background: var(--gd-inner);
+  margin-bottom: 10px;
+  color: var(--gd-muted);
+}
+
+.ff-quick-input input {
+  width: 100%;
+  border: 0;
+  background: transparent;
+  color: var(--gd-ink);
+  font: inherit;
+  font-size: 13.5px;
+  outline: none;
+}
+
+.ff-quick-list {
+  display: grid;
+  gap: 6px;
+}
+
+.ff-quick-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 10px 12px;
+  text-align: start;
+  border: 1px solid var(--gd-line);
+  border-radius: 12px;
+  background: var(--gd-inner);
+  color: var(--gd-ink);
+  font: inherit;
+  cursor: pointer;
+}
+
+.ff-quick-item:hover {
+  background: var(--gd-raised);
+}
+
+.ff-quick-item div {
+  flex: 1;
+}
+
+.ff-quick-item strong,
+.ff-quick-item small {
+  display: block;
+}
+
+.ff-quick-item strong {
+  font-size: 13px;
+  font-weight: 760;
+}
+
+.ff-quick-item small {
+  font-size: 11px;
+  color: var(--gd-muted);
+  margin-top: 2px;
+}
+
+.ff-quick-empty {
+  padding: 10px 4px;
+  font-size: 12.5px;
+  color: var(--gd-muted);
+}
+
+/* ── Mobile Bottom Dock ── */
+.m1-bottom-nav {
+  display: none;
+}
+
+@media (max-width: 900px) {
+  .ff-side-dock {
     display: none !important;
   }
-}
 
-/* Mobile & Tablet view (<= 900px) */
-@media (max-width: 900px) {
   .m1-navbar {
-    padding: 0 16px;
-    height: 58px;
+    top: 8px;
+    grid-template-columns: minmax(0, 1fr) auto;
+    border-radius: 22px;
+    padding: 7px 10px;
+    gap: 8px 12px;
+  }
+
+  .ff-top-ask {
+    grid-area: 2 / 1 / 3 / -1;
+    min-height: 40px;
+  }
+
+  .m1-navbar__right {
+    grid-area: 1 / 2;
   }
 
   .m1-navbar__logo-text {
-    font-size: 16px;
+    font-size: 11.5px;
   }
 
   .m1-navbar__logo-badge {
-    width: 28px;
-    height: 28px;
+    width: 30px;
+    height: 30px;
   }
 
   .m1-profile-circle-btn {
@@ -177,38 +430,31 @@
     height: 38px;
   }
 
-  .m1-profile-circle-btn__icon svg {
-    width: 18px;
-    height: 18px;
-  }
-
-  /* Hide the top horizontal links on mobile */
-  .m1-desktop-nav {
-    display: none !important;
-  }
-
-  /* Fixed Bottom Tab Bar: completely separate from top header */
   .m1-bottom-nav {
     display: flex !important;
     position: fixed !important;
-    bottom: 0 !important;
+    bottom: calc(10px + env(safe-area-inset-bottom, 0px)) !important;
     top: auto !important;
-    left: 0 !important;
-    right: 0 !important;
-    width: 100% !important;
-    height: 64px !important;
+    left: 10px !important;
+    right: 10px !important;
+    width: auto !important;
+    height: 60px !important;
     z-index: 99999 !important;
-    background: var(--m1-nav-bg, rgba(8, 9, 18, 0.95)) !important;
-    backdrop-filter: blur(24px) !important;
-    -webkit-backdrop-filter: blur(24px) !important;
-    border-top: 1.5px solid var(--m1-border-strong) !important;
-    border-bottom: none !important;
-    border-left: none !important;
-    border-right: none !important;
+    border: 1px solid var(--gd-rim) !important;
+    border-radius: 999px !important;
+    background:
+      linear-gradient(165deg, var(--gd-gloss), transparent 32% 73%, var(--gd-gloss)),
+      var(--gd-rail) !important;
+    box-shadow:
+      inset 1px 1px 1px var(--gd-edge-light),
+      inset -1px -1px 1px var(--gd-edge-shade),
+      0 8px 26px rgb(var(--gd-dark-shadow) / 28%) !important;
+    backdrop-filter: blur(18px) saturate(1.35) !important;
+    -webkit-backdrop-filter: blur(18px) saturate(1.35) !important;
     align-items: center !important;
     justify-content: space-around !important;
-    padding: 6px 4px calc(6px + env(safe-area-inset-bottom, 0px)) !important;
-    box-shadow: 0 -4px 25px rgba(0, 0, 0, 0.5) !important;
+    padding: 4px !important;
+    gap: 2px !important;
     box-sizing: border-box !important;
     margin: 0 !important;
   }
@@ -220,11 +466,12 @@
     flex-direction: column !important;
     align-items: center !important;
     justify-content: center !important;
-    gap: 3px !important;
-    padding: 6px 2px !important;
-    border-radius: 10px !important;
+    gap: 2px !important;
+    height: 100% !important;
+    padding: 4px 2px !important;
+    border-radius: 999px !important;
     text-align: center !important;
-    color: var(--m1-text-secondary) !important;
+    color: var(--gd-muted) !important;
     text-decoration: none !important;
     background: transparent !important;
     transition: all 0.15s ease !important;
@@ -237,15 +484,10 @@
     color: currentColor !important;
   }
 
-  .m1-bottom-nav__icon svg {
-    width: 20px !important;
-    height: 20px !important;
-  }
-
   .m1-bottom-nav__label {
     display: block !important;
-    font-size: 10.5px !important;
-    font-weight: 600 !important;
+    font-size: 9.5px !important;
+    font-weight: 700 !important;
     white-space: nowrap !important;
     overflow: hidden !important;
     text-overflow: ellipsis !important;
@@ -254,16 +496,17 @@
   }
 
   .m1-bottom-nav__item:hover {
-    color: var(--m1-text-primary) !important;
+    color: var(--gd-ink) !important;
   }
 
   .m1-bottom-nav__item.m1-nav-item--active {
-    color: var(--m1-accent-light) !important;
-    background: rgba(124, 58, 237, 0.14) !important;
-    font-weight: 700 !important;
+    color: var(--gd-pick-ink) !important;
+    background: var(--gd-pick) !important;
+    font-weight: 800 !important;
+    box-shadow: inset 0 1px 0 white, 0 2px 7px rgb(var(--gd-dark-shadow) / 16%) !important;
   }
 
   .m1-bottom-nav__item.m1-nav-item--active .m1-bottom-nav__icon {
-    color: var(--m1-accent-light) !important;
+    color: var(--gd-pick-ink) !important;
   }
 }
