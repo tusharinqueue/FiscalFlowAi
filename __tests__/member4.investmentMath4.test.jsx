@@ -5,7 +5,7 @@ import {
   calculateMonthlySip,
   calculateEstimatedReturns,
   formatInr
-} from '../utils/investmentMath4.js'
+} from '../src/member4/utils/investmentMath4.js'
 
 test('calculateMonthlySip computes positive monthly investment for remaining target', () => {
   // ₹12,000 target ko 12% p.a. par 12 mahine mein paane ke liye SIP ~₹946 ke aas-paas aani chahiye

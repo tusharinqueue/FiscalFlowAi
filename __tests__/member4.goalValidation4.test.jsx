@@ -1,7 +1,7 @@
 // Ye unit tests goalValidation4.js ke saare validation rules check karte hain (valid input, min/max limits, aur past date block)
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { validateGoalForm, validateDepositForm } from '../utils/goalValidation4.js'
+import { validateGoalForm, validateDepositForm } from '../src/member4/utils/goalValidation4.js'
 
 // Aaj se kuch din aage ya peeche ki date banane ka test helper
 const getDateOffset = (days) => {

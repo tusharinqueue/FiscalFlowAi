@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { validateSubscriptionForm, validateProfileForm } from '../utils/validationUtils2.js'
+import { validateSubscriptionForm, validateProfileForm } from '../src/member2/utils/validationUtils2.js'
 
 const VALID_SUBSCRIPTION = {
   name: '  Netflix Premium  ',

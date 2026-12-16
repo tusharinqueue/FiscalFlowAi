@@ -6,7 +6,7 @@ import {
   getRenewalStatus,
   isValidISODate,
   parseISODate
-} from '../utils/subscriptionUtils2.js'
+} from '../src/member2/utils/subscriptionUtils2.js'
 
 test('calculateNextRenewalDate handles current and future start dates across all cycles', () => {
   const ref = '2026-05-10'

@@ -5,7 +5,7 @@ import {
   getDaysInCalendarMonth,
   getMonthCalendarGrid,
   getMonthlySubscriptionEvents
-} from '../utils/calendarUtils2.js'
+} from '../src/member2/utils/calendarUtils2.js'
 
 test('getMonthCalendarGrid builds Sunday-aligned grid and handles leap February', () => {
   assert.equal(getDaysInCalendarMonth(2024, 2), 29)

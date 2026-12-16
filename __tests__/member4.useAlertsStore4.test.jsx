@@ -1,7 +1,7 @@
 // Ye tests Zustand alerts store (useAlertsStore4) ki alert classification, filtering aur dismiss/reset logic verify karte hain
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { useAlertsStore4 } from '../store/useAlertsStore4.js'
+import { useAlertsStore4 } from '../src/member4/store/useAlertsStore4.js'
 
 // Dynamic test dates banane ke liye helper taaki test kabhi purana na ho
 const getDateOffset = (days) => {
