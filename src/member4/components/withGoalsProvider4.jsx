@@ -3,7 +3,9 @@
 import React from 'react'
 import { GoalsProvider4 } from '../context/GoalsContext4'
 
+// Ye HOC function kisi bhi page component ko lekar usse automatic GoalsProvider4 se wrap karne ke liye use kiya hai
 export function withGoalsProvider(Component) {
+  // Ye wrapper component props forward karta hai aur safe Context boundary deta hai
   function WrappedComponent(props) {
     return (
       <GoalsProvider4>

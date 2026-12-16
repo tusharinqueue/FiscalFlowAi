@@ -30,6 +30,7 @@ function getMonthsRemaining(g) {
   return Math.max(1, Math.ceil(diffDays / 30.44))
 }
 
+// Ye single Goal Detail page component kisi ek goal ki progress, milestones, simulator, FX investments aur deposit/delete actions dikhane ke liye use kiya hai
 function GoalDetailsPage4Base() {
   const { id } = useParams()
   const navigate = useNavigate()
@@ -51,9 +52,11 @@ function GoalDetailsPage4Base() {
     setGoal(found || null)
   }, [id, goals, getGoalById])
 
+  // Money format karne ke liye useCallback use kiya hai taaki PredictiveSimulator4 ko har render pe naya function na mile
   const formatMoney = useCallback((amt) => '$' + Number(amt).toLocaleString(), [])
-  const percent = goal ? Math.min((goal.current / goal.target) * 100, 100) : 0
-  const remaining = goal ? Math.max(goal.target - goal.current, 0) : 0
+  const goalTarget = Number(goal?.target) || 0
+  const percent = goal && goalTarget > 0 ? Math.min(((Number(goal.current) || 0) / goalTarget) * 100, 100) : 0
+  const remaining = goal ? Math.max(goalTarget - (Number(goal.current) || 0), 0) : 0
   const isCompleted = percent >= 100
 
   const monthsRemaining = useMemo(() => getMonthsRemaining(goal), [goal])
@@ -93,7 +96,11 @@ function GoalDetailsPage4Base() {
       paceStatus = 'completed'
       paceMessage = '🎉 Goal is already completed!'
     } else if (goal?.deadline) {
-      const deadlineDate = new Date(goal.deadline)
+      // YYYY-MM-DD ko local date mein parse karte hain taaki UTC timezone shift se month calculation galat na ho
+      const parts = goal.deadline.split('-').map(Number)
+      const deadlineDate = (parts.length === 3 && !parts.some(isNaN))
+        ? new Date(parts[0], parts[1] - 1, parts[2])
+        : new Date(goal.deadline)
       if (!isNaN(deadlineDate.getTime())) {
         const diffMonths = (deadlineDate.getFullYear() - projectedDate.getFullYear()) * 12 + (deadlineDate.getMonth() - projectedDate.getMonth())
         if (diffMonths > 0) {
