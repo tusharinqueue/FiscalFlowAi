@@ -2,7 +2,7 @@ import http from 'node:http'
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { getLiveIndianMarketData } from './indianMarketService.js'
+import { getLiveIndianMarketData } from './src/member4/services/indianMarketService4.js'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 

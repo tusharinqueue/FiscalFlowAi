@@ -5,8 +5,39 @@ import {
   calculateEstimatedReturns,
   formatInr
 } from '../utils/investmentMath4'
+import { fetchAmfiFallbackMarketData } from '../utils/amfiMarket4'
 
 const INDIAN_MARKET_API = '/api/market/indian'
+
+function extractErrorMessage(errJson, fallback) {
+  if (!errJson) return fallback
+  if (typeof errJson === 'string') return errJson
+  if (typeof errJson.error === 'string') return errJson.error
+  if (typeof errJson.error?.message === 'string') return errJson.error.message
+  if (typeof errJson.message === 'string') return errJson.message
+  return fallback
+}
+
+async function fetchBackendMarketData(forceRefresh, signal) {
+  const url = forceRefresh ? `${INDIAN_MARKET_API}?refresh=1` : INDIAN_MARKET_API
+  const response = await fetch(url, {
+    signal,
+    headers: { Accept: 'application/json' }
+  })
+
+  const contentType = response.headers.get('content-type') || ''
+  if (!contentType.includes('application/json')) {
+    throw new Error(`Market API unavailable (received ${contentType || 'non-JSON response'}).`)
+  }
+
+  const payload = await response.json()
+  if (!response.ok) {
+    const fallback = `Market API returned HTTP ${response.status} (${response.statusText || 'Request failed'}).`
+    throw new Error(extractErrorMessage(payload, fallback))
+  }
+
+  return payload
+}
 
 export function useInvestment4(goal, monthsRemaining, isCompleted) {
   const [invData, setInvData] = useState(null)
@@ -33,26 +64,16 @@ export function useInvestment4(goal, monthsRemaining, isCompleted) {
     setIsEmptyApi(false)
 
     try {
-      const url = forceRefresh ? `${INDIAN_MARKET_API}?refresh=1` : INDIAN_MARKET_API
-      const response = await fetch(url, {
-        signal: controller.signal,
-        headers: { Accept: 'application/json' }
-      })
-
-      if (!response.ok) {
-        let message = `Market API returned HTTP ${response.status} (${response.statusText || 'Request failed'}).`
-        try {
-          const errJson = await response.json()
-          if (errJson?.error) message = errJson.error
-        } catch {
-          // Ignore non-JSON error bodies
-        }
-        throw new Error(message)
+      let payload
+      try {
+        payload = await fetchBackendMarketData(forceRefresh, controller.signal)
+      } catch (backendErr) {
+        if (backendErr.name === 'AbortError') throw backendErr
+        // Deployed static builds lack /api/market/indian middleware; fall back to direct CORS-enabled AMFI API
+        payload = await fetchAmfiFallbackMarketData({ signal: controller.signal })
       }
 
-      const payload = await response.json()
       const tiers = payload?.tiers
-
       if (!Array.isArray(tiers) || tiers.length === 0) {
         setInvData([])
         setIndices([])
@@ -65,7 +86,10 @@ export function useInvestment4(goal, monthsRemaining, isCompleted) {
       setFetchedAt(payload.fetchedAt || '')
     } catch (err) {
       if (err.name === 'AbortError') return
-      setErrorApi(err.message || 'Unable to reach live Indian market data API.')
+      const msg = typeof err?.message === 'string' && err.message !== '[object Object]'
+        ? err.message
+        : 'Unable to reach live Indian market data API.'
+      setErrorApi(msg)
       setInvData(null)
       setIndices([])
     } finally {

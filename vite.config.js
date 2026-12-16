@@ -1,6 +1,6 @@
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
-import { getLiveIndianMarketData } from './indianMarketService.js'
+import { getLiveIndianMarketData } from './src/member4/services/indianMarketService4.js'
 
 function indianMarketDevPlugin() {
   return {

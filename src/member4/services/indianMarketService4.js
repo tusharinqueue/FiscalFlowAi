@@ -1,90 +1,15 @@
 // Fetches live Indian Mutual Fund NAVs (AMFI via mfapi.in) and NSE/BSE market data (Yahoo Finance) in INR
+import { computeCagr, fetchAmfiTier, fetchJsonWithTimeout } from '../utils/amfiMarket4.js'
+
 const CACHE_TTL_MS = 5 * 60 * 1000
-const REQUEST_TIMEOUT_MS = 10_000
+const YAHOO_HEADERS = { 'User-Agent': 'Mozilla/5.0 (compatible; FiscalFlowAI/1.0)' }
 
 let cachedSnapshot = null
 let cachedAt = 0
 
-function parseAmfiDate(dateStr) {
-  const [day, month, year] = String(dateStr || '').split('-').map(Number)
-  if (!day || !month || !year) return null
-  return new Date(year, month - 1, day)
-}
-
-function computeCagr(latestValue, pastValue, years) {
-  if (!latestValue || !pastValue || pastValue <= 0 || years <= 0) return null
-  return Math.pow(latestValue / pastValue, 1 / years) - 1
-}
-
-async function fetchJsonWithTimeout(url, headers = {}) {
-  const controller = new AbortController()
-  const timer = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS)
-  try {
-    const res = await fetch(url, {
-      signal: controller.signal,
-      headers: {
-        Accept: 'application/json',
-        'User-Agent': 'Mozilla/5.0 (compatible; FiscalFlowAI/1.0)',
-        ...headers,
-      },
-    })
-    if (!res.ok) {
-      throw new Error(`Upstream market API returned HTTP ${res.status} for ${url}`)
-    }
-    return await res.json()
-  } finally {
-    clearTimeout(timer)
-  }
-}
-
-async function fetchMutualFundTier(schemeCode, config) {
-  const payload = await fetchJsonWithTimeout(`https://api.mfapi.in/mf/${schemeCode}`)
-  const entries = payload?.data
-  if (!Array.isArray(entries) || entries.length === 0) {
-    throw new Error(`No NAV data returned for AMFI scheme ${schemeCode}`)
-  }
-
-  const latest = entries[0]
-  const latestNav = Number(latest.nav)
-  const latestDate = parseAmfiDate(latest.date)
-  if (!latestNav || !latestDate) {
-    throw new Error(`Invalid latest NAV for AMFI scheme ${schemeCode}`)
-  }
-
-  const yearsLookback = config.yearsLookback || 3
-  const targetDate = new Date(latestDate)
-  targetDate.setFullYear(targetDate.getFullYear() - yearsLookback)
-
-  const pastEntry = entries.find((entry) => {
-    const d = parseAmfiDate(entry.date)
-    return d && d <= targetDate
-  }) || entries[entries.length - 1]
-
-  const pastDate = parseAmfiDate(pastEntry.date)
-  const actualYears = pastDate
-    ? Math.max((latestDate - pastDate) / (365.25 * 24 * 60 * 60 * 1000), 0.25)
-    : yearsLookback
-
-  const annualRate = computeCagr(latestNav, Number(pastEntry.nav), actualYears)
-  if (annualRate === null) {
-    throw new Error(`Could not compute CAGR for AMFI scheme ${schemeCode}`)
-  }
-
-  return {
-    id: `amfi-${schemeCode}`,
-    name: config.name,
-    schemeName: payload?.meta?.scheme_name || config.name,
-    type: config.type,
-    rate: annualRate,
-    displayRate: `${(annualRate * 100).toFixed(2)}%`,
-    sourceLabel: `AMFI Live · ${yearsLookback}Y CAGR`,
-    liveMetric: `NAV ₹${latestNav.toLocaleString('en-IN', { maximumFractionDigits: 2 })} (${latest.date})`,
-  }
-}
-
 async function fetchYahooChart(symbol, range = '5y', interval = '1mo') {
   const url = `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(symbol)}?range=${range}&interval=${interval}`
-  const payload = await fetchJsonWithTimeout(url)
+  const payload = await fetchJsonWithTimeout(url, { headers: YAHOO_HEADERS })
   const result = payload?.chart?.result?.[0]
   if (!result?.meta?.regularMarketPrice) {
     throw new Error(`No market quote returned for ${symbol}`)
@@ -145,20 +70,27 @@ export async function getLiveIndianMarketData({ forceRefresh = false } = {}) {
   }
 
   const [liquidTier, flexiTier, midcapTier, nifty50, sensex, niftyBank] = await Promise.all([
-    fetchMutualFundTier(119091, {
+    fetchAmfiTier(119091, {
       name: 'HDFC Liquid Fund (Direct)',
       type: 'low',
       yearsLookback: 3,
     }),
-    fetchMutualFundTier(122639, {
+    fetchAmfiTier(122639, {
       name: 'Parag Parikh Flexi Cap (Direct)',
       type: 'medium',
       yearsLookback: 3,
     }),
+    // Fall back to AMFI Nifty Midcap 150 Index Fund if Yahoo Finance rate-limits cloud IPs
     fetchNseEtfTier('MID150BEES.NS', {
       name: 'NIFTY Midcap 150 ETF (NSE)',
       type: 'high',
-    }),
+    }).catch(() =>
+      fetchAmfiTier(147622, {
+        name: 'Motilal Oswal Nifty Midcap 150 (Direct)',
+        type: 'high',
+        yearsLookback: 5,
+      })
+    ),
     fetchIndexQuote('^NSEI', 'NIFTY 50').catch(() => null),
     fetchIndexQuote('^BSESN', 'SENSEX').catch(() => null),
     fetchIndexQuote('^NSEBANK', 'NIFTY BANK').catch(() => null),
