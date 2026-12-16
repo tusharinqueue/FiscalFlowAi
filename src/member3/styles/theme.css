@@ -40,11 +40,13 @@
   --m1-bg-base: #40322b;
   --m1-bg-body: #40322b;
   --m1-bg-surface: #3b302c;
+  --m1-surface: #3b302c;
   --m1-bg-card: rgb(47 36 34 / 58%);
   --m1-bg-card-hover: rgb(80 67 61 / 78%);
   --m1-border: rgb(255 236 212 / 24%);
   --m1-border-strong: rgb(255 236 212 / 36%);
 
+  --m1-text: #fff6e9;
   --m1-text-primary: #fff6e9;
   --m1-text-secondary: #e5d5c7;
   --m1-text-muted: rgb(229 213 199 / 70%);
@@ -139,11 +141,13 @@
   --m1-bg-base: #ab8e76;
   --m1-bg-body: #ab8e76;
   --m1-bg-surface: #f6ece2;
+  --m1-surface: #f6ece2;
   --m1-bg-card: rgb(250 242 232 / 58%);
   --m1-bg-card-hover: rgb(255 249 243 / 86%);
   --m1-border: rgb(255 253 246 / 56%);
   --m1-border-strong: rgb(74 49 33 / 22%);
 
+  --m1-text: #25201e;
   --m1-text-primary: #25201e;
   --m1-text-secondary: #423731;
   --m1-text-muted: rgb(66 55 49 / 72%);

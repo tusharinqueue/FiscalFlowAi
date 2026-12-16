@@ -13,10 +13,15 @@ export default function ProfileDetailsCard2({
   initials,
   isEditing,
   formData,
+  fieldErrors = {},
+  isSaving = false,
   onInputChange,
   onSave,
   onCancel
 }) {
+  const getInputClass = (baseClass, fieldName) =>
+    fieldErrors[fieldName] ? `${baseClass} ${baseClass}--error` : baseClass
+
   return (
     <section className="m2-profile-card m2-profile-card--user" id="profile-user-card">
       {/* Avatar & Basic Info */}
@@ -47,11 +52,18 @@ export default function ProfileDetailsCard2({
               type="text"
               id="profile-input-name"
               name="name"
-              className="m2-profile-input"
+              className={getInputClass('m2-profile-input', 'name')}
               value={formData.name}
               onChange={onInputChange}
+              aria-invalid={Boolean(fieldErrors.name)}
+              aria-describedby={fieldErrors.name ? 'profile-error-name' : undefined}
               required
             />
+            {fieldErrors.name && (
+              <span className="m2-profile-field-error" id="profile-error-name" role="alert">
+                {fieldErrors.name}
+              </span>
+            )}
           </div>
 
           <div className="m2-profile-form-group">
@@ -62,11 +74,18 @@ export default function ProfileDetailsCard2({
               type="email"
               id="profile-input-email"
               name="email"
-              className="m2-profile-input"
+              className={getInputClass('m2-profile-input', 'email')}
               value={formData.email}
               onChange={onInputChange}
+              aria-invalid={Boolean(fieldErrors.email)}
+              aria-describedby={fieldErrors.email ? 'profile-error-email' : undefined}
               required
             />
+            {fieldErrors.email && (
+              <span className="m2-profile-field-error" id="profile-error-email" role="alert">
+                {fieldErrors.email}
+              </span>
+            )}
           </div>
 
           <div className="m2-profile-form-row">
@@ -78,11 +97,18 @@ export default function ProfileDetailsCard2({
                 type="tel"
                 id="profile-input-phone"
                 name="phone"
-                className="m2-profile-input"
+                className={getInputClass('m2-profile-input', 'phone')}
                 placeholder="+91 00000 00000"
                 value={formData.phone}
                 onChange={onInputChange}
+                aria-invalid={Boolean(fieldErrors.phone)}
+                aria-describedby={fieldErrors.phone ? 'profile-error-phone' : undefined}
               />
+              {fieldErrors.phone && (
+                <span className="m2-profile-field-error" id="profile-error-phone" role="alert">
+                  {fieldErrors.phone}
+                </span>
+              )}
             </div>
 
             <div className="m2-profile-form-group">
@@ -114,11 +140,20 @@ export default function ProfileDetailsCard2({
                 type="number"
                 id="profile-input-budget"
                 name="monthlyBudget"
-                className="m2-profile-input"
+                min="0"
+                step="any"
+                className={getInputClass('m2-profile-input', 'monthlyBudget')}
                 placeholder="e.g. 50000"
                 value={formData.monthlyBudget}
                 onChange={onInputChange}
+                aria-invalid={Boolean(fieldErrors.monthlyBudget)}
+                aria-describedby={fieldErrors.monthlyBudget ? 'profile-error-budget' : undefined}
               />
+              {fieldErrors.monthlyBudget && (
+                <span className="m2-profile-field-error" id="profile-error-budget" role="alert">
+                  {fieldErrors.monthlyBudget}
+                </span>
+              )}
             </div>
 
             <div className="m2-profile-form-group">
@@ -143,6 +178,7 @@ export default function ProfileDetailsCard2({
               className="m2-profile-btn m2-profile-btn--cancel"
               id="btn-cancel-profile-edit"
               onClick={onCancel}
+              disabled={isSaving}
             >
               Cancel
             </button>
@@ -150,8 +186,9 @@ export default function ProfileDetailsCard2({
               type="submit"
               className="m2-profile-btn m2-profile-btn--save"
               id="btn-save-profile"
+              disabled={isSaving}
             >
-              Save Changes
+              {isSaving ? 'Saving...' : 'Save Changes'}
             </button>
           </div>
         </form>

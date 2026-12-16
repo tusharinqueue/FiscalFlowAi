@@ -703,3 +703,180 @@ select option {
   border-color: var(--gd-line) !important;
   border-top-color: var(--gd-teal) !important;
 }
+
+
+/* ── Merged Feature Styling: Category Chart, AI Insights & Subscription Calendar ── */
+.t1-chart-card,
+.m2-calendar-section {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  border: 1px solid var(--gd-rim) !important;
+  border-radius: 20px !important;
+  background:
+    linear-gradient(144deg, var(--gd-card-light), transparent 66%),
+    var(--gd-card) !important;
+  box-shadow:
+    inset 0 1px 1px var(--gd-edge-light),
+    inset -1px -1px 1px var(--gd-edge-shade),
+    0 6px 18px rgb(var(--gd-dark-shadow) / 9%) !important;
+  color: var(--gd-ink);
+}
+
+.t1-chart-card__title,
+.m2-calendar-title,
+.m2-cal-month-label,
+.m2-cal-stat-pill__value,
+.m2-cal-breakdown__title,
+.m2-cal-breakdown-item__name,
+.m2-cal-breakdown-item__price strong,
+.m2-cal-cell__num,
+.m2-cal-cell__amount,
+.t1-insight-card__title {
+  color: var(--gd-ink) !important;
+}
+
+.t1-chart-card__sub,
+.t1-chart-card__empty,
+.t1-chart-legend__pct,
+.t1-insight-card__text,
+.t1-ai-result__body p,
+.m2-calendar-subtitle,
+.m2-cal-stat-pill__label,
+.m2-cal-legend,
+.m2-calendar-weekday,
+.m2-cal-cell__daily-amount,
+.m2-cal-breakdown__sub,
+.m2-cal-breakdown-item__meta,
+.m2-cal-breakdown-item__price span,
+.m2-cal-breakdown__empty,
+.m2-cal-daily-section__title {
+  color: var(--gd-muted) !important;
+}
+
+.t1-chart-legend__item,
+.t1-insight-card,
+.t1-ai-result,
+.t1-category-badge,
+.m2-cal-stat-pill,
+.m2-cal-breakdown,
+.m2-cal-breakdown-item,
+.m2-cal-daily-chip,
+.m2-cal-cell:not(.m2-cal-cell--empty) {
+  background: var(--gd-inner) !important;
+  border: 1px solid var(--gd-line) !important;
+  color: var(--gd-ink) !important;
+}
+
+.m2-cal-cell:not(.m2-cal-cell--empty):hover {
+  background: var(--gd-raised) !important;
+  border-color: var(--gd-teal) !important;
+}
+
+.m2-cal-cell--has-expense {
+  background: color-mix(in srgb, var(--gd-teal) 14%, var(--gd-inner)) !important;
+  border-color: color-mix(in srgb, var(--gd-teal) 36%, var(--gd-line)) !important;
+}
+
+.m2-cal-cell--has-renewal {
+  border-color: color-mix(in srgb, var(--gd-ochre) 52%, var(--gd-line)) !important;
+}
+
+.m2-cal-cell--today {
+  box-shadow: inset 0 0 0 1.5px var(--gd-teal) !important;
+}
+
+.m2-cal-cell--selected {
+  border-color: var(--gd-teal) !important;
+  background: var(--gd-raised) !important;
+  box-shadow: 0 0 0 2.5px color-mix(in srgb, var(--gd-teal) 26%, transparent) !important;
+}
+
+.m2-cal-flag-badge,
+.m2-cal-event-badge--renewal,
+.t1-unusual-badge,
+.t1-insight-card--warn {
+  background: color-mix(in srgb, var(--gd-ochre) 16%, var(--gd-inner)) !important;
+  color: var(--gd-ochre) !important;
+  border: 1px solid color-mix(in srgb, var(--gd-ochre) 42%, transparent) !important;
+}
+
+.m2-cal-event-badge--start,
+.t1-btn-ai-inline {
+  background: color-mix(in srgb, var(--gd-teal) 14%, var(--gd-inner)) !important;
+  color: var(--gd-teal) !important;
+  border: 1px solid color-mix(in srgb, var(--gd-teal) 38%, transparent) !important;
+  border-radius: 999px !important;
+}
+
+.m2-cal-legend-dot,
+.m2-cal-spend-bar-fill,
+.m2-cal-breakdown-bar-fill {
+  background: var(--gd-teal) !important;
+}
+
+.m2-cal-spend-bar-track,
+.m2-cal-breakdown-bar-track {
+  background: var(--gd-track) !important;
+}
+
+.m2-cal-daily-chip__cost {
+  color: var(--gd-teal) !important;
+}
+
+.m2-cal-nav-btn,
+.m2-cal-today-btn,
+.m2-cal-breakdown__close {
+  border-radius: 999px !important;
+  background: var(--gd-raised) !important;
+  border: 1px solid var(--gd-rim) !important;
+  color: var(--gd-ink) !important;
+}
+
+.m2-cal-nav-btn:hover,
+.m2-cal-today-btn:hover {
+  background: var(--gd-surface) !important;
+  border-color: var(--gd-teal) !important;
+  color: var(--gd-teal) !important;
+}
+
+.m2-cal-breakdown__close:hover {
+  background: color-mix(in srgb, var(--gd-coral) 18%, var(--gd-inner)) !important;
+  color: var(--gd-coral) !important;
+  border-color: color-mix(in srgb, var(--gd-coral) 35%, transparent) !important;
+}
+
+.t1-btn-ai {
+  border-radius: 999px !important;
+  background: var(--gd-primary) !important;
+  color: var(--gd-primary-ink) !important;
+  border: 1px solid transparent !important;
+  font-weight: 780 !important;
+}
+
+.m2-profile-input,
+.m2-profile-select {
+  background: var(--gd-inner) !important;
+  border: 1px solid var(--gd-line) !important;
+  border-radius: 12px !important;
+  color: var(--gd-ink) !important;
+}
+
+.m2-profile-input:focus,
+.m2-profile-select:focus {
+  border-color: var(--gd-focus) !important;
+  box-shadow: 0 0 0 3px rgb(var(--gd-dark-shadow) / 14%) !important;
+  background: var(--gd-raised) !important;
+}
+
+.m2-form-input--error,
+.m2-form-select--error,
+.m2-profile-input--error,
+.m2-profile-select--error {
+  border-color: var(--gd-coral) !important;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--gd-coral) 18%, transparent) !important;
+}
+
+.m2-field-error,
+.m2-profile-field-error {
+  color: var(--gd-coral) !important;
+}

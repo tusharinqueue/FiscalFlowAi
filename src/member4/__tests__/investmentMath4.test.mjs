@@ -20,6 +20,12 @@ test('calculateMonthlySip returns 0 when current balance already compounds past 
   assert.equal(sip, 0)
 })
 
+test('calculateMonthlySip handles 0% annual rate without NaN', () => {
+  // 0% return par simple remaining / months division hona chahiye, NaN nahi aana chahiye
+  const sip = calculateMonthlySip(0, 1200, 0, 12)
+  assert.equal(sip, 100)
+})
+
 test('calculateEstimatedReturns computes non-negative returns', () => {
   // Total target - (current + monthly*months) = estimated profit; loss case mein 0 return hona chahiye
   const returns = calculateEstimatedReturns(1000, 15000, 900, 12)

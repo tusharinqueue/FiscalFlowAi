@@ -7,6 +7,7 @@ import SubscriptionCard2 from '../components/SubscriptionCard2'
 import SubscriptionFilters2 from '../components/SubscriptionFilters2'
 import SubscriptionModal2 from '../components/SubscriptionModal2'
 import SmartSubscriptionInsights2 from '../components/SmartSubscriptionInsights2'
+import SubscriptionCalendar2 from '../components/SubscriptionCalendar2'
 import UpcomingRenewals2 from '../components/UpcomingRenewals2'
 import {
   calculateNextRenewalDate,
@@ -229,7 +230,14 @@ export default function Subscriptions2() {
       </header>
 
       {subscriptions.length > 0 && (
-        <SmartSubscriptionInsights2 subscriptions={subscriptions} />
+        <div className="m2-bento-grid" id="subscriptions-bento-grid">
+          <div className="m2-bento-tile m2-bento-tile--insights">
+            <SmartSubscriptionInsights2 subscriptions={subscriptions} />
+          </div>
+          <div className="m2-bento-tile m2-bento-tile--calendar">
+            <SubscriptionCalendar2 subscriptions={subscriptions} />
+          </div>
+        </div>
       )}
 
       <UpcomingRenewals2

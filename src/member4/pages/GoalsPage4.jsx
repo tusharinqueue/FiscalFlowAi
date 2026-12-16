@@ -1,5 +1,5 @@
 // Ye main Financial Goals dashboard page hai: yahan saare goals, summary cards, smart risk alerts aur lazy-loaded Create Goal modal milte hain
-import React, { lazy, Suspense, useCallback, useState } from 'react'
+import React, { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { AlertCircle, AlertTriangle, CheckCircle2, X } from 'lucide-react'
 import { useGoals4 } from '../hooks/useGoals4'
@@ -24,6 +24,7 @@ const INITIAL_GOAL_FORM = {
 
 const ALERT_FILTERS = ['all', 'urgent', 'overdue', 'celebration']
 
+// Ye main dashboard component saare goals, summary stats, risk alerts aur Create Goal modal manage karne ke liye use kiya hai
 function GoalsPage4Base() {
   // Global goals Context se state/actions aur Zustand store se alerts nikal rahe hain
   const { goals, addGoal, totalSaved, totalTarget, goalsCompleted } = useGoals4()
@@ -34,20 +35,27 @@ function GoalsPage4Base() {
   const [touched, setTouched] = useState({})
   const [formErrors, setFormErrors] = useState({})
   const [isSubmitting, setIsSubmitting] = useState(false)
+  const submitTimerRef = useRef(null)
 
+  // Agar 250ms save delay ke dauran user page chhod de toh pending timer cleanup kar dete hain
+  useEffect(() => {
+    return () => {
+      if (submitTimerRef.current) clearTimeout(submitTimerRef.current)
+    }
+  }, [])
+
+  // Money format karne ke liye useCallback use kiya hai taaki GoalCard4 aur CreateGoalModal4 ko stable prop mile
   const formatMoney = useCallback((amt) => '$' + Number(amt).toLocaleString(), [])
 
-  // Field change hone par state update hoti hai; agar field pehle se touched hai toh live re-validate karte hain
+  // Field change hone par state update hoti hai; agar field pehle se touched hai toh updater ke bahar live re-validate karte hain
   const handleFieldChange = useCallback((field, value) => {
-    setNewGoal((prev) => {
-      const updated = { ...prev, [field]: value }
-      if (touched[field]) {
-        const { errors } = validateGoalForm(updated)
-        setFormErrors(errors)
-      }
-      return updated
-    })
-  }, [touched])
+    const updated = { ...newGoal, [field]: value }
+    setNewGoal(updated)
+    if (touched[field]) {
+      const { errors } = validateGoalForm(updated)
+      setFormErrors(errors)
+    }
+  }, [newGoal, touched])
 
   // Input se bahar nikalne (blur) par field ko touched mark karke errors dikhate hain
   const handleBlur = useCallback((field) => {
@@ -66,7 +74,7 @@ function GoalsPage4Base() {
 
     setIsSubmitting(true)
     // Chhota sa UX delay taaki user save spinner dekh sake aur modal smoothly reset ho
-    setTimeout(() => {
+    submitTimerRef.current = setTimeout(() => {
       addGoal(newGoal)
       setIsModalOpen(false)
       setNewGoal(INITIAL_GOAL_FORM)
@@ -84,6 +92,7 @@ function GoalsPage4Base() {
     setIsModalOpen(true)
   }, [])
 
+  // Cancel, backdrop click ya Escape dabane par modal ko cleanly band karne ke liye use kiya hai
   const closeModal = useCallback(() => {
     setIsModalOpen(false)
   }, [])

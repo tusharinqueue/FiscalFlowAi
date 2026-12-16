@@ -3,6 +3,7 @@
 import React, { memo } from 'react'
 import { Lightbulb } from 'lucide-react'
 
+// Ye component What-If slider aur AI forecast stats dikhane ke liye use kiya hai (memoized taaki baaki page changes par re-render na ho)
 const PredictiveSimulator4 = memo(function PredictiveSimulator4({
   goal,
   simRate,
@@ -36,7 +37,7 @@ const PredictiveSimulator4 = memo(function PredictiveSimulator4({
           id="m4-sim-slider"
           type="range"
           min="50"
-          max={Math.max(2500, Number(goal.target))}
+          max={Math.max(2500, Number(goal.target) || 0)}
           step="50"
           value={simRate}
           onChange={(e) => onSimRateChange(Number(e.target.value))}

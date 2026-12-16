@@ -209,15 +209,16 @@ export default function Dashboard1() {
                 {recentTransactions.map((txn, index) => (
                   <div key={txn.id} className="d1-txn-row" style={{ animationDelay: `${0.2 + index * 0.08}s` }}>
 
-                    {/*Left: icon bubble + title + meta*/}
+                    {/*Left: title + category badge & date*/}
                     <div className="d1-txn-row__left">
                       <div className={`d1-txn-row__icon d1-txn-row__icon--${txn.type}`}>
                         <CategoryIcon category={txn.category} type={txn.type} size={16} />
                       </div>
                       <div className="d1-txn-row__info">
                         <span className="d1-txn-row__title">{txn.title}</span>
-                        <span className="d1-txn-row__meta">
-                          {txn.category} · {formatDate(txn.date)}
+                        <span className="d1-txn-row__meta d1-txn-row__meta--row">
+                          <span className="d1-category-badge">{txn.category}</span>
+                          <span>{formatDate(txn.date)}</span>
                         </span>
                       </div>
                     </div>
@@ -322,7 +323,10 @@ export default function Dashboard1() {
                     </div>
                     <div className="d1-txn-row__info">
                       <span className="d1-txn-row__title">{exp.title}</span>
-                      <span className="d1-txn-row__meta">{exp.groupName} · Paid by {exp.paidBy}</span>
+                      <span className="d1-txn-row__meta d1-txn-row__meta--row">
+                        <span className="d1-category-badge">{exp.groupName}</span>
+                        <span>Paid by {exp.paidBy}</span>
+                      </span>
                     </div>
                   </div>
                   <span className="d1-txn-row__amount d1-txn-row__amount--expense">
