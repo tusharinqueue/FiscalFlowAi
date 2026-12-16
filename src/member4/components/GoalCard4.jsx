@@ -2,9 +2,11 @@
 import React, { memo } from 'react'
 import { Link } from 'react-router-dom'
 
+// Ye memoized component isliye use kiya hai taaki dashboard grid mein ek goal card aur uska progress bar bina unnecessary re-render ke dikhe
 const GoalCard4 = memo(function GoalCard4({ goal, formatMoney }) {
-  // Progress ko 100% par cap rakhte hain taaki over-deposit hone par bar bahar na nikle
-  const percent = Math.min((Number(goal.current) / Number(goal.target)) * 100, 100)
+  // Target 0 hone par NaN se bachne ke liye target > 0 check aur 100% cap lagaya hai
+  const target = Number(goal.target) || 0
+  const percent = target > 0 ? Math.min(((Number(goal.current) || 0) / target) * 100, 100) : 0
   const isCompleted = percent >= 100
   // Agar timeframeValue di hai toh wo dikhao, warna deadline date show karo
   const timeDisplay = goal.timeframeValue
