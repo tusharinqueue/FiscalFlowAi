@@ -61,5 +61,43 @@
     "Shopping": 5000,
     "Entertainment": 3000,
     "Bills": 20000
-  }
+  },
+  "subscriptions": [],
+  "profile": {},
+  "groups": [],
+  "goals": [
+    {
+      "id": "1",
+      "title": "Emergency Fund",
+      "icon": "Landmark",
+      "current": 5000,
+      "target": 5000,
+      "timeframeValue": "2",
+      "timeframeUnit": "years",
+      "deadline": "2027-12-16",
+      "history": []
+    },
+    {
+      "id": "2",
+      "title": "Summer Vacation",
+      "icon": "Plane",
+      "current": 800,
+      "target": 2000,
+      "timeframeValue": "6",
+      "timeframeUnit": "months",
+      "deadline": "2027-06-16",
+      "history": []
+    },
+    {
+      "id": "3",
+      "title": "New Car Downpayment",
+      "icon": "Car",
+      "current": 5000,
+      "target": 15000,
+      "timeframeValue": "3",
+      "timeframeUnit": "years",
+      "deadline": "2028-12-16",
+      "history": []
+    }
+  ]
 }

@@ -12,28 +12,42 @@
 //
 // 2. THE THREE PARTS OF CONTEXT API USED HERE:
 //    a) createContext()      -> Creates the empty SplitwiseContext container.
-//    b) SplitwiseProvider    -> Manages groups (backed by useLocalStorage) and provides
-//                               action methods (createGroup, deleteGroup, addExpense, etc.)
+//    b) SplitwiseProvider    -> Manages groups (backed by json-server + localStorage fallback)
+//                               and provides action methods (createGroup, addExpense, etc.)
 //    c) useSplitwise()       -> Custom hook using useContext(SplitwiseContext) for easy consumption.
 // ============================================================================
 
-import React, { createContext, useContext, useState, useCallback, useMemo } from 'react'
+import React, { createContext, useContext, useState, useCallback, useMemo, useEffect, useRef } from 'react'
 import { useLocalStorage } from '../hooks/useLocalStorage'
+import {
+  createCollectionItem,
+  deleteCollectionItem,
+  syncCollectionOnMount,
+  updateCollectionItem,
+} from '../../shared/services/jsonServerSync'
 
 // 1. Create the Context object
 export const SplitwiseContext = createContext(null)
 
 // 2. SplitwiseProvider: Wraps Splitwise components to provide shared state & actions
 export function SplitwiseProvider({ children }) {
-  // Central persistent state for all groups
+  // Central persistent state for all groups (localStorage fallback + json-server /groups sync)
   const [groups, setGroups] = useLocalStorage('m3-groups', [])
+  const initialLocalGroupsRef = useRef(groups)
+  const groupsRef = useRef(groups)
+  groupsRef.current = groups
 
   // Currently opened group for detailed view (null = show groups list)
   const [openGroupId, setOpenGroupId] = useState(null)
 
+  // Hydrate groups from json-server (http://localhost:3001/groups) when available
+  useEffect(() => {
+    syncCollectionOnMount('groups', initialLocalGroupsRef.current, setGroups)
+  }, [setGroups])
+
   // Find the currently opened group object from state
   const openGroup = useMemo(
-    () => groups.find(g => g.id === openGroupId) || null,
+    () => groups.find(g => String(g.id) === String(openGroupId)) || null,
     [groups, openGroupId],
   )
 
@@ -42,26 +56,37 @@ export function SplitwiseProvider({ children }) {
     const trimmed = name.trim()
     if (!trimmed) return false
 
+    const tempId = Date.now()
     const newGroup = {
-      id: Date.now(),
+      id: tempId,
       name: trimmed,
       members: [],
-      expenses: []
+      expenses: [],
     }
 
     setGroups(prev => [...prev, newGroup])
+    createCollectionItem('groups', tempId, newGroup, (clientId, serverId) => {
+      setGroups(prev => prev.map(g => (String(g.id) === String(clientId) ? { ...g, id: serverId } : g)))
+      setOpenGroupId(prevId => (String(prevId) === String(clientId) ? serverId : prevId))
+    })
     return true
   }, [setGroups])
 
   // Action: Delete a group by ID
   const deleteGroup = useCallback((id) => {
-    setGroups(prev => prev.filter(g => g.id !== id))
-    setOpenGroupId(prevId => (prevId === id ? null : prevId))
+    setGroups(prev => prev.filter(g => String(g.id) !== String(id)))
+    setOpenGroupId(prevId => (String(prevId) === String(id) ? null : prevId))
+    deleteCollectionItem('groups', id)
   }, [setGroups])
 
   // Action: Update a group object
   const updateGroup = useCallback((updatedGroup) => {
-    setGroups(prev => prev.map(g => g.id === updatedGroup.id ? updatedGroup : g))
+    setGroups(prev => prev.map(g => (String(g.id) === String(updatedGroup.id) ? updatedGroup : g)))
+    updateCollectionItem('groups', updatedGroup.id, {
+      name: updatedGroup.name,
+      members: updatedGroup.members,
+      expenses: updatedGroup.expenses,
+    })
   }, [setGroups])
 
   // Action: Add a member to a specific group
@@ -69,27 +94,41 @@ export function SplitwiseProvider({ children }) {
     const trimmed = memberName.trim()
     if (!trimmed) return false
 
+    const target = groupsRef.current.find(g => String(g.id) === String(groupId))
+    if (target && target.members.includes(trimmed)) return true
+
+    const nextMembers = target ? [...target.members, trimmed] : [trimmed]
     setGroups(prev => prev.map(group => {
-      if (group.id !== groupId) return group
+      if (String(group.id) !== String(groupId)) return group
       if (group.members.includes(trimmed)) return group
       return {
         ...group,
-        members: [...group.members, trimmed]
+        members: [...group.members, trimmed],
       }
     }))
+    if (target) {
+      updateCollectionItem('groups', groupId, { members: nextMembers })
+    }
     return true
   }, [setGroups])
 
   // Action: Remove a member and clean up their expenses
   const removeMember = useCallback((groupId, memberName) => {
+    const target = groupsRef.current.find(g => String(g.id) === String(groupId))
     setGroups(prev => prev.map(group => {
-      if (group.id !== groupId) return group
+      if (String(group.id) !== String(groupId)) return group
       return {
         ...group,
         members: group.members.filter(m => m !== memberName),
-        expenses: group.expenses.filter(e => e.paidBy !== memberName)
+        expenses: group.expenses.filter(e => e.paidBy !== memberName),
       }
     }))
+    if (target) {
+      updateCollectionItem('groups', groupId, {
+        members: target.members.filter(m => m !== memberName),
+        expenses: target.expenses.filter(e => e.paidBy !== memberName),
+      })
+    }
   }, [setGroups])
 
   // Action: Add a standard or itemized bill expense to a group
@@ -106,25 +145,37 @@ export function SplitwiseProvider({ children }) {
       ...(expenseData.memberShares ? { memberShares: expenseData.memberShares } : {}),
     }
 
+    const target = groupsRef.current.find(g => String(g.id) === String(groupId))
     setGroups(prev => prev.map(group => {
-      if (group.id !== groupId) return group
+      if (String(group.id) !== String(groupId)) return group
       return {
         ...group,
-        expenses: [newExpense, ...group.expenses]
+        expenses: [newExpense, ...group.expenses],
       }
     }))
+    if (target) {
+      updateCollectionItem('groups', groupId, {
+        expenses: [newExpense, ...target.expenses],
+      })
+    }
     return true
   }, [setGroups])
 
   // Action: Delete an expense from a group
   const deleteExpense = useCallback((groupId, expenseId) => {
+    const target = groupsRef.current.find(g => String(g.id) === String(groupId))
     setGroups(prev => prev.map(group => {
-      if (group.id !== groupId) return group
+      if (String(group.id) !== String(groupId)) return group
       return {
         ...group,
-        expenses: group.expenses.filter(e => e.id !== expenseId)
+        expenses: group.expenses.filter(e => String(e.id) !== String(expenseId)),
       }
     }))
+    if (target) {
+      updateCollectionItem('groups', groupId, {
+        expenses: target.expenses.filter(e => String(e.id) !== String(expenseId)),
+      })
+    }
   }, [setGroups])
 
   // Context value bundle provided to all consumers
@@ -139,7 +190,7 @@ export function SplitwiseProvider({ children }) {
     addMember,
     removeMember,
     addExpense,
-    deleteExpense
+    deleteExpense,
   }), [
     groups,
     openGroup,
@@ -150,7 +201,7 @@ export function SplitwiseProvider({ children }) {
     addMember,
     removeMember,
     addExpense,
-    deleteExpense
+    deleteExpense,
   ])
 
   return (

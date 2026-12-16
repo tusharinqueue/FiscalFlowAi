@@ -1,18 +1,39 @@
-import { useCallback, useMemo } from 'react'
+import { useCallback, useEffect, useMemo, useRef } from 'react'
 import { useLocalStorage } from '../hooks/useLocalStorage'
 import { DEFAULT_USER_PROFILE } from '../constants/user'
+import { fetchSingleton, saveSingleton } from '../services/jsonServerSync'
 import { AuthContext } from './authContextDef'
 
 export function AuthProvider({ children }) {
-  // Backed by existing 'm1-user' key
+  // Backed by existing 'm1-user' key and synced with json-server /profile when online
   const [user, setUser] = useLocalStorage('m1-user', null)
+  const userRef = useRef(user)
+  userRef.current = user
+
+  useEffect(() => {
+    let active = true
+    fetchSingleton('profile').then((serverProfile) => {
+      if (!active || !serverProfile) return
+      const hasServerUser = Object.keys(serverProfile).length > 0 && serverProfile.name
+      if (hasServerUser && userRef.current) {
+        setUser((prev) => ({ ...DEFAULT_USER_PROFILE, ...(prev || {}), ...serverProfile }))
+      } else if (!hasServerUser && userRef.current) {
+        saveSingleton('profile', userRef.current)
+      }
+    })
+    return () => {
+      active = false
+    }
+  }, [setUser])
 
   const login = useCallback((userData) => {
-    setUser(prev => ({
+    const nextUser = {
       ...DEFAULT_USER_PROFILE,
-      ...(prev || {}),
-      ...userData
-    }))
+      ...(userRef.current || {}),
+      ...userData,
+    }
+    setUser(nextUser)
+    saveSingleton('profile', nextUser)
   }, [setUser])
 
   const logout = useCallback(() => {
@@ -25,13 +46,13 @@ export function AuthProvider({ children }) {
   }, [setUser])
 
   const updateProfile = useCallback((updatedFields) => {
-    setUser(prev => {
-      const base = prev ? { ...prev } : { ...DEFAULT_USER_PROFILE }
-      return {
-        ...base,
-        ...updatedFields
-      }
-    })
+    const base = userRef.current ? { ...userRef.current } : { ...DEFAULT_USER_PROFILE }
+    const nextUser = {
+      ...base,
+      ...updatedFields,
+    }
+    setUser(nextUser)
+    saveSingleton('profile', nextUser)
   }, [setUser])
 
   const value = useMemo(

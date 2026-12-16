@@ -1,7 +1,13 @@
 // Ye main Context Provider hai jo poore Member 4 module ke goals state aur actions handle karta hai
-import React, { useContext, useCallback, useMemo } from 'react'
+import React, { useContext, useCallback, useMemo, useEffect, useRef } from 'react'
 import { useLocalStorage4 } from '../hooks/useLocalStorage4'
 import { GoalsContext4 } from './goalsContextValue4'
+import {
+  createCollectionItem,
+  deleteCollectionItem,
+  syncCollectionOnMount,
+  updateCollectionItem,
+} from '../../shared/services/jsonServerSync'
 
 // Aaj ki date se 'days' aage ki YYYY-MM-DD date nikalne ka helper (demo goals ke liye)
 const getFutureDate = (days) => {
@@ -25,8 +31,16 @@ export function GoalsProvider4({ children }) {
 
 // Ye internal provider isliye alag banaya hai taaki agar parent mein provider pehle se ho toh hooks/localStorage dubara initialize na hon
 function GoalsProvider4Internal({ children }) {
-  // Goals array ko localStorage ke 'm4-goals' key ke saath sync rakhte hain
+  // Goals array ko localStorage ke 'm4-goals' key aur json-server /goals ke saath sync rakhte hain
   const [goals, setGoals] = useLocalStorage4('m4-goals', INITIAL_GOALS)
+  const initialLocalGoalsRef = useRef(goals)
+  const goalsRef = useRef(goals)
+  goalsRef.current = goals
+
+  // Mount par json-server (http://localhost:3001/goals) se latest goals sync karna
+  useEffect(() => {
+    syncCollectionOnMount('goals', initialLocalGoalsRef.current, setGoals)
+  }, [setGoals])
 
   // Sabhi goals mein ab tak jitna paisa save hua hai uska total (useMemo taaki har render pe recalculate na ho)
   const totalSaved = useMemo(
@@ -46,10 +60,11 @@ function GoalsProvider4Internal({ children }) {
     [goals]
   )
 
-  // Naya goal banane ka function — timestamp ko unique id ki tarah use kar rahe hain
+  // Naya goal banane ka function — timestamp ko temp id banakar server id ke saath sync karte hain
   const addGoal = useCallback((goalData) => {
+    const tempId = Date.now()
     const newGoal = {
-      id: Date.now(),
+      id: tempId,
       title: goalData.title.trim(),
       icon: goalData.icon || '🎯',
       current: 0,
@@ -60,34 +75,48 @@ function GoalsProvider4Internal({ children }) {
       history: []
     }
     setGoals((prev) => [...prev, newGoal])
+    createCollectionItem('goals', tempId, newGoal, (clientId, serverId) => {
+      setGoals((prev) => prev.map((g) => (String(g.id) === String(clientId) ? { ...g, id: serverId } : g)))
+    })
     return newGoal
   }, [setGoals])
 
   // Kisi existing goal ke specific fields update karne ke liye
   const updateGoal = useCallback((id, updatedFields) => {
-    setGoals((prev) => prev.map((g) => (g.id === id ? { ...g, ...updatedFields } : g)))
+    setGoals((prev) => prev.map((g) => (String(g.id) === String(id) ? { ...g, ...updatedFields } : g)))
+    updateCollectionItem('goals', id, updatedFields)
   }, [setGoals])
 
   // Goal ko list se permanently hatane ke liye
   const deleteGoal = useCallback((id) => {
-    setGoals((prev) => prev.filter((g) => g.id !== id))
+    setGoals((prev) => prev.filter((g) => String(g.id) !== String(id)))
+    deleteCollectionItem('goals', id)
   }, [setGoals])
 
   // Goal mein paise deposit karna aur latest entry ko history ke sabse upar add karna
   const depositToGoal = useCallback((id, amount, note = 'Deposit') => {
     const numAmount = Number(amount)
     if (!numAmount || numAmount <= 0) return
+
+    const targetGoal = goalsRef.current.find((g) => String(g.id) === String(id))
+    const nextCurrent = (Number(targetGoal?.current) || 0) + numAmount
+    const nextHistory = [{ date: new Date().toLocaleDateString(), amount: numAmount, note }, ...(targetGoal?.history || [])]
+
     setGoals((prev) =>
-      prev.map((g) => (g.id === id ? {
+      prev.map((g) => (String(g.id) === String(id) ? {
         ...g,
         current: Number(g.current) + numAmount,
         history: [{ date: new Date().toLocaleDateString(), amount: numAmount, note }, ...(g.history || [])]
       } : g))
     )
+
+    if (targetGoal) {
+      updateCollectionItem('goals', id, { current: nextCurrent, history: nextHistory })
+    }
   }, [setGoals])
 
-  // URL params se aane wali string id ko Number mein convert karke matching goal dhundhna
-  const getGoalById = useCallback((id) => goals.find((g) => g.id === Number(id)), [goals])
+  // String/Number dono id format (localStorage ya json-server) ke saath matching goal dhundhna
+  const getGoalById = useCallback((id) => goals.find((g) => String(g.id) === String(id)), [goals])
 
   // Context value ko memoize kiya hai taaki consumer components bina wajah re-render na hon
   const value = useMemo(() => ({

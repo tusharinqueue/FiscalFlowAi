@@ -1,7 +1,13 @@
-import { useCallback, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Inbox, RefreshCw, Search } from 'lucide-react'
 import { useTransactions } from '../../shared/hooks/useTransactions'
 import { useLocalStorage2 } from '../hooks/useLocalStorage2'
+import {
+  createCollectionItem,
+  deleteCollectionItem,
+  syncCollectionOnMount,
+  updateCollectionItem
+} from '../../shared/services/jsonServerSync'
 import DeleteConfirmModal2 from '../components/DeleteConfirmModal2'
 import SubscriptionCard2 from '../components/SubscriptionCard2'
 import SubscriptionFilters2 from '../components/SubscriptionFilters2'
@@ -41,10 +47,16 @@ export default function Subscriptions2() {
     removeSubscriptionTransaction: removeTxn
   } = useTransactions()
   const [subscriptions, setSubscriptions] = useLocalStorage2('subscriptions', [])
+  const initialLocalSubsRef = useRef(subscriptions)
   const [filters, setFilters] = useState(DEFAULT_FILTERS)
   const [modal, setModal] = useState(INITIAL_MODAL)
   const [subscriptionToDelete, setSubscriptionToDelete] = useState(null)
   const isSubmittingRef = useRef(false)
+
+  // Hydrate subscriptions from json-server (http://localhost:3001/subscriptions) when online
+  useEffect(() => {
+    syncCollectionOnMount('subscriptions', initialLocalSubsRef.current, setSubscriptions)
+  }, [setSubscriptions])
 
   const { searchTerm, category, status, cycle } = filters
 
@@ -180,9 +192,20 @@ export default function Subscriptions2() {
       // Update subscriptions list state
       setSubscriptions(current =>
         editingId
-          ? current.map(item => item.id === editingId ? subscription : item)
+          ? current.map(item => (String(item.id) === String(editingId) ? subscription : item))
           : [subscription, ...current]
       )
+
+      // Persist change to json-server (with seamless localStorage fallback when offline)
+      if (editingId) {
+        updateCollectionItem('subscriptions', editingId, sanitized)
+      } else {
+        createCollectionItem('subscriptions', newId, subscription, (tempId, serverId) => {
+          setSubscriptions(current =>
+            current.map(item => (String(item.id) === String(tempId) ? { ...item, id: serverId } : item))
+          )
+        })
+      }
 
       // Sync linked transaction with Member 1 transactions via context
       syncTxn(subscription, Boolean(editingId))
@@ -197,6 +220,7 @@ export default function Subscriptions2() {
     setSubscriptions(current =>
       current.filter(subscription => String(subscription.id) !== String(id))
     )
+    deleteCollectionItem('subscriptions', id)
 
     // Remove linked transaction from Member 1 transactions via context
     removeTxn(id)
