@@ -17,12 +17,12 @@
   --gd-edge-light: rgb(255 242 225 / 49%);
   --gd-edge-shade: rgb(11 6 5 / 30%);
   --gd-gloss: rgb(255 237 213 / 13%);
-  --gd-frame: rgb(42 31 29 / 52%);
-  --gd-rail: rgb(45 32 30 / 64%);
-  --gd-card: rgb(47 36 34 / 58%);
-  --gd-card-light: rgb(106 88 81 / 30%);
-  --gd-raised: rgb(80 67 61 / 86%);
-  --gd-inner: rgb(78 61 56 / 52%);
+  --gd-frame: rgb(42 31 29 / 64%);
+  --gd-rail: rgb(45 32 30 / 68%);
+  --gd-card: rgb(47 36 34 / 70%);
+  --gd-card-light: rgb(106 88 81 / 34%);
+  --gd-raised: rgb(80 67 61 / 88%);
+  --gd-inner: rgb(78 61 56 / 58%);
   --gd-surface: #3b302c;
   --gd-track: rgb(245 226 212 / 16%);
   --gd-primary: #f3ddca;
@@ -119,12 +119,12 @@
   --gd-edge-light: rgb(255 254 247 / 86%);
   --gd-edge-shade: rgb(57 40 28 / 19%);
   --gd-gloss: rgb(255 251 242 / 46%);
-  --gd-frame: rgb(247 234 219 / 34%);
-  --gd-rail: rgb(241 222 206 / 58%);
-  --gd-card: rgb(250 242 232 / 58%);
-  --gd-card-light: rgb(255 251 245 / 42%);
-  --gd-raised: rgb(255 249 243 / 86%);
-  --gd-inner: rgb(255 250 245 / 48%);
+  --gd-frame: rgb(247 234 219 / 56%);
+  --gd-rail: rgb(241 222 206 / 68%);
+  --gd-card: rgb(250 242 232 / 72%);
+  --gd-card-light: rgb(255 251 245 / 46%);
+  --gd-raised: rgb(255 249 243 / 88%);
+  --gd-inner: rgb(255 250 245 / 58%);
   --gd-surface: #f6ece2;
   --gd-track: rgb(81 49 32 / 14%);
   --gd-primary: #261e1b;
@@ -237,39 +237,61 @@
   height: 100%;
   object-fit: cover;
   object-position: center 60%;
-  filter: sepia(0.22) saturate(0.78) brightness(0.86);
-  transform: translateZ(0);
+  filter: blur(10px) sepia(0.2) saturate(0.8) brightness(0.84);
+  transform: scale(1.04) translateZ(0);
   will-change: transform;
   backface-visibility: hidden;
   transition: filter 0.3s ease;
 }
 
+.ff-spatial-bg--gradient {
+  filter: none;
+  transform: none;
+}
+
 [data-theme="dark"] .ff-spatial-bg {
-  filter: sepia(0.15) saturate(0.75) brightness(0.58);
+  filter: blur(10px) sepia(0.15) saturate(0.75) brightness(0.56);
+}
+
+[data-theme="dark"] .ff-spatial-bg--gradient {
+  filter: brightness(0.85);
 }
 
 .ff-spatial-veil {
   position: absolute;
   inset: 0;
   background:
-    linear-gradient(116deg, rgb(73 48 37 / 35%), transparent 43%, rgb(162 101 63 / 24%) 76%, transparent 100%),
-    linear-gradient(0deg, rgb(53 33 25 / 34%), transparent 58%);
+    linear-gradient(116deg, rgb(73 48 37 / 38%), transparent 46%, rgb(162 101 63 / 26%) 76%, transparent 100%),
+    linear-gradient(0deg, rgb(53 33 25 / 38%), transparent 60%);
 }
 
 .ff-spatial-shell {
-  width: min(calc(100% - 100px), 1380px);
+  width: min(calc(100% - 48px), 1440px);
   margin: 0 auto;
-  padding: 20px 0 36px;
+  padding: 16px 0 20px;
+  height: 100svh;
+  display: flex;
+  flex-direction: column;
 }
 
 .ff-spatial-stage-wrap {
   position: relative;
+  display: grid;
+  grid-template-columns: 56px minmax(0, 1fr);
+  gap: 18px;
+  align-items: start;
   margin-top: 14px;
+  flex: 1;
+  min-height: 0;
 }
 
 .ff-spatial-stage {
   position: relative;
   isolation: isolate;
+  height: 100%;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
   color: var(--gd-ink);
   border: 1px solid var(--gd-rim);
   border-radius: 34px;
@@ -292,8 +314,18 @@
   z-index: -1;
   border-radius: inherit;
   pointer-events: none;
-  backdrop-filter: blur(12px) saturate(1.24);
-  -webkit-backdrop-filter: blur(12px) saturate(1.24);
+  backdrop-filter: blur(28px) saturate(1.25);
+  -webkit-backdrop-filter: blur(28px) saturate(1.25);
+}
+
+.ff-spatial-stage-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--gd-line) transparent;
+  border-radius: inherit;
 }
 
 /* ── Page Wrapper Layout ─────────────────────────────────────────────────── */
@@ -307,22 +339,34 @@
 
 @media (max-width: 1060px) {
   .ff-spatial-shell {
-    width: calc(100% - 74px);
+    width: calc(100% - 36px);
+  }
+
+  .ff-spatial-stage-wrap {
+    gap: 12px;
   }
 }
 
 @media (max-width: 900px) {
   .ff-spatial-shell {
     width: calc(100% - 20px);
+    height: auto;
+    display: block;
     padding: 10px 0 calc(84px + env(safe-area-inset-bottom, 0px));
   }
 
   .ff-spatial-stage-wrap {
+    display: block;
     margin-top: 10px;
   }
 
   .ff-spatial-stage {
+    height: auto;
     border-radius: 24px;
+  }
+
+  .ff-spatial-stage-scroll {
+    overflow: visible;
   }
 
   .m1-page-wrapper {

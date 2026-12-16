@@ -4,8 +4,8 @@
 
 /* ── Top Pill Header (3-Column Grid matching GlassyDashboard .gd-top) ── */
 .m1-navbar {
-  position: sticky;
-  top: 14px;
+  position: relative;
+  flex: none;
   width: 100%;
   z-index: 500;
   border: 1px solid var(--gd-rim);
@@ -185,11 +185,13 @@
   letter-spacing: 0.04em;
 }
 
-/* ── Floating Left Side Pill Dock (Desktop, matching .gd-dock-side) ── */
+/* ── Floating Left Side Pill Dock (Sticky left rail outside the stage) ── */
 .ff-side-dock {
-  position: absolute;
-  left: -24px;
-  top: clamp(66px, 14vh, 140px);
+  position: sticky;
+  top: 24px;
+  align-self: start;
+  justify-self: center;
+  margin-top: 28px;
   z-index: 400;
   display: flex;
   flex-direction: column;
@@ -392,6 +394,171 @@
 /* ── Mobile Bottom Dock ── */
 .m1-bottom-nav {
   display: none;
+}
+
+/* ── Wallpaper Button & Customization Modal ── */
+.ff-wallpaper-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: var(--gd-inner);
+  border: 1px solid var(--gd-line);
+  color: var(--gd-ink);
+  cursor: pointer;
+  box-shadow: inset 0 1px 0 var(--gd-gloss);
+  transition: transform 0.2s ease, background 0.2s ease, border-color 0.2s ease;
+  flex-shrink: 0;
+}
+
+.ff-wallpaper-btn:hover {
+  transform: scale(1.06);
+  background: var(--gd-raised);
+  border-color: var(--gd-rim);
+}
+
+.ff-wallpaper-modal {
+  width: min(100%, 500px);
+}
+
+.ff-wallpaper-badge {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--gd-inner);
+  border: 1px solid var(--gd-line);
+  color: var(--gd-teal);
+  flex-shrink: 0;
+}
+
+.ff-wallpaper-sub {
+  margin: 2px 0 0;
+  font-size: 11.5px;
+  color: var(--gd-muted);
+}
+
+.ff-wallpaper-presets {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(84px, 1fr));
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.ff-wallpaper-preset {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 6px;
+  border-radius: 14px;
+  border: 1px solid var(--gd-line);
+  background: var(--gd-inner);
+  color: var(--gd-ink);
+  font: inherit;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.16s ease, border-color 0.16s ease, transform 0.16s ease;
+}
+
+.ff-wallpaper-preset:hover {
+  background: var(--gd-raised);
+  transform: translateY(-1px);
+}
+
+.ff-wallpaper-preset.active {
+  border-color: var(--gd-teal);
+  background: color-mix(in srgb, var(--gd-teal) 14%, var(--gd-inner));
+}
+
+.ff-wallpaper-thumb {
+  width: 100%;
+  height: 44px;
+  border-radius: 9px;
+  background-size: cover;
+  background-position: center;
+  border: 1px solid var(--gd-rim);
+  display: grid;
+  place-items: center;
+  color: #fff;
+  text-shadow: 0 1px 4px rgb(0 0 0 / 55%);
+}
+
+.ff-wallpaper-actions {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.ff-wallpaper-upload-btn,
+.ff-wallpaper-reset-btn,
+.ff-wallpaper-apply-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 40px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 760;
+  cursor: pointer;
+}
+
+.ff-wallpaper-upload-btn {
+  flex: 1;
+  background: var(--gd-primary);
+  color: var(--gd-primary-ink);
+  border: 1px solid transparent;
+}
+
+.ff-wallpaper-reset-btn,
+.ff-wallpaper-apply-btn {
+  background: var(--gd-raised);
+  color: var(--gd-ink);
+  border: 1px solid var(--gd-rim);
+}
+
+.ff-wallpaper-upload-btn:hover,
+.ff-wallpaper-reset-btn:hover,
+.ff-wallpaper-apply-btn:hover {
+  filter: brightness(1.08);
+}
+
+.ff-wallpaper-url-form {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.ff-wallpaper-url-input {
+  flex: 1;
+  min-width: 0;
+  min-height: 40px;
+  padding: 8px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--gd-line);
+  background: var(--gd-inner);
+  color: var(--gd-ink);
+  font: inherit;
+  font-size: 12.5px;
+  outline: none;
+}
+
+.ff-wallpaper-url-input:focus {
+  border-color: var(--gd-focus);
+}
+
+.ff-wallpaper-error {
+  margin: 10px 0 0;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--gd-coral);
 }
 
 @media (max-width: 900px) {

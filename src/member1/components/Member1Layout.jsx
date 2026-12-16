@@ -23,8 +23,10 @@ export default function Member1Layout() {
         <div className="ff-spatial-stage-wrap">
           <SideDock />
           <main className="ff-spatial-stage">
-            <div className="m1-page-wrapper">
-              <Outlet />
+            <div className="ff-spatial-stage-scroll">
+              <div className="m1-page-wrapper">
+                <Outlet />
+              </div>
             </div>
           </main>
         </div>

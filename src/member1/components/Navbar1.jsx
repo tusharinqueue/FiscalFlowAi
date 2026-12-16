@@ -4,6 +4,7 @@ import { Link, useLocation, useNavigate } from 'react-router-dom'
 import {
   ChevronRight,
   CreditCard,
+  Image,
   LayoutDashboard,
   RefreshCw,
   Search,
@@ -14,6 +15,7 @@ import {
 } from 'lucide-react'
 import { useAuth } from '../../shared/hooks/useAuth'
 import FiscalFlowLogo from '../../components/ui/fiscalflow-logo'
+import WallpaperModal from '../../components/ui/WallpaperModal'
 import ThemeToggle1 from './ThemeToggle1'
 import '../styles/navbar1.css'
 
@@ -98,6 +100,7 @@ export default function Navbar1({ theme, onToggleTheme }) {
   const { pathname } = useLocation()
   const navigate = useNavigate()
   const [searchOpen, setSearchOpen] = useState(false)
+  const [wallpaperOpen, setWallpaperOpen] = useState(false)
   const [query, setQuery] = useState('')
 
   const initials = user?.name
@@ -156,6 +159,17 @@ export default function Navbar1({ theme, onToggleTheme }) {
         </button>
 
         <div className="m1-navbar__right">
+          <button
+            type="button"
+            className="ff-wallpaper-btn"
+            id="m1-nav-wallpaper"
+            title="Customize Background Wallpaper"
+            aria-label="Customize Background Wallpaper"
+            onClick={() => setWallpaperOpen(true)}
+          >
+            <Image size={17} aria-hidden="true" />
+          </button>
+
           <ThemeToggle1 theme={theme} onToggle={onToggleTheme} />
 
           <Link
@@ -194,6 +208,8 @@ export default function Navbar1({ theme, onToggleTheme }) {
           )
         })}
       </nav>
+
+      <WallpaperModal isOpen={wallpaperOpen} onClose={() => setWallpaperOpen(false)} />
 
       {searchOpen && (
         <div
