@@ -5,6 +5,8 @@ const API_BASE_URL =
 // Tracks in-flight POST tempId -> serverId promises so rapid edit/delete calls use the persisted id
 const inFlightIds = new Map()
 const resolvedIdMap = new Map()
+const inFlightSyncs = new Map()
+const syncedResources = new Set()
 
 function resolveServerId(resource, id) {
   return resolvedIdMap.get(`${resource}:${String(id)}`) || String(id)
@@ -21,6 +23,28 @@ async function waitForRealId(resource, id) {
     }
   }
   return resolveServerId(resource, id)
+}
+
+function readLocalArray(storageKey) {
+  try {
+    const raw = window.localStorage.getItem(storageKey)
+    if (!raw) return []
+    const parsed = JSON.parse(raw)
+    return Array.isArray(parsed) ? parsed : []
+  } catch {
+    return []
+  }
+}
+
+function writeLocalAndNotify(storageKey, eventName, items) {
+  try {
+    window.localStorage.setItem(storageKey, JSON.stringify(items))
+    if (eventName) {
+      window.dispatchEvent(new CustomEvent(eventName, { detail: items }))
+    }
+  } catch {
+    // Ignore storage quota errors
+  }
 }
 
 export async function fetchCollection(resource) {
@@ -90,25 +114,56 @@ export async function deleteCollectionItem(resource, id) {
   }
 }
 
-export async function syncCollectionOnMount(resource, localItems, setItems, onMigrated) {
-  const serverItems = await fetchCollection(resource)
-  if (!serverItems) return
-
-  if (serverItems.length > 0) {
-    setItems(serverItems)
-    return
+export async function syncCollectionOnMount(resource, localItems, setItems, storageKey, eventName) {
+  if (inFlightSyncs.has(resource)) {
+    return inFlightSyncs.get(resource)
   }
 
-  // If db.json collection is empty but localStorage already has offline items, upload them once
-  if (Array.isArray(localItems) && localItems.length > 0) {
-    const uploaded = []
-    for (const item of localItems) {
-      const created = await createCollectionItem(resource, item.id, item)
-      uploaded.push(created || item)
+  const task = (async () => {
+    const serverItems = await fetchCollection(resource)
+    if (!serverItems) return false
+
+    syncedResources.add(resource)
+
+    if (serverItems.length > 0) {
+      if (storageKey) writeLocalAndNotify(storageKey, eventName, serverItems)
+      setItems?.(serverItems)
+      return true
     }
-    setItems(uploaded)
-    onMigrated?.(uploaded)
-  }
+
+    const currentLocal = storageKey ? readLocalArray(storageKey) : localItems
+    if (Array.isArray(currentLocal) && currentLocal.length > 0) {
+      const uploaded = []
+      for (const item of currentLocal) {
+        const created = await createCollectionItem(resource, item.id, item)
+        uploaded.push(created || item)
+      }
+      if (storageKey) writeLocalAndNotify(storageKey, eventName, uploaded)
+      setItems?.(uploaded)
+    }
+    return true
+  })().finally(() => {
+    inFlightSyncs.delete(resource)
+  })
+
+  inFlightSyncs.set(resource, task)
+  return task
+}
+
+export async function syncAllModulesToServer() {
+  const specs = [
+    { resource: 'subscriptions', storageKey: 'subscriptions', eventName: 'm2-subscriptions-updated' },
+    { resource: 'groups', storageKey: 'm3-groups', eventName: 'm3-groups-updated' },
+    { resource: 'goals', storageKey: 'm4-goals', eventName: 'm4-goals-updated' },
+  ]
+
+  await Promise.all(
+    specs
+      .filter(({ resource }) => !syncedResources.has(resource))
+      .map(({ resource, storageKey, eventName }) =>
+        syncCollectionOnMount(resource, null, null, storageKey, eventName),
+      ),
+  )
 }
 
 export async function fetchSingleton(resource) {

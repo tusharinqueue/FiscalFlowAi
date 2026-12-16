@@ -62,9 +62,182 @@
     "Entertainment": 3000,
     "Bills": 20000
   },
-  "subscriptions": [],
-  "profile": {},
-  "groups": [],
+  "subscriptions": [
+    {
+      "name": "netflix",
+      "category": "Entertainment",
+      "amount": 999,
+      "billingCycle": "Monthly",
+      "startDate": "2026-12-01",
+      "nextRenewalDate": "2027-01-01",
+      "paymentMethod": "UPI",
+      "status": "Active",
+      "id": "PjIrIXUm5d8"
+    }
+  ],
+  "profile": {
+    "name": "Tushar",
+    "email": "tushargreeat@gmail.com"
+  },
+  "groups": [
+    {
+      "name": "ghjgj",
+      "members": [
+        "p[ew",
+        "tus",
+        "iuy'"
+      ],
+      "expenses": [
+        {
+          "id": 1797362006143,
+          "title": "car pool",
+          "amount": 3000,
+          "paidBy": "tus",
+          "splitAmong": [
+            "p[ew",
+            "tus",
+            "iuy'"
+          ],
+          "date": "16/12/2026"
+        }
+      ],
+      "id": "HR7a0RCtRjE"
+    },
+    {
+      "name": "manali",
+      "members": [
+        "Tushar",
+        "chittu",
+        "vidushi",
+        "ujjwal"
+      ],
+      "expenses": [
+        {
+          "id": 1797426697510,
+          "title": "Starbucks",
+          "amount": 1209,
+          "paidBy": "Tushar",
+          "splitAmong": [
+            "Tushar",
+            "vidushi",
+            "chittu",
+            "ujjwal"
+          ],
+          "date": "16/12/2026",
+          "expenseType": "bill",
+          "items": [
+            {
+              "name": "Short Signature Hot Chocolate",
+              "quantity": 1,
+              "unitPrice": 540,
+              "totalPrice": 540,
+              "splitAmong": [
+                "Tushar"
+              ]
+            },
+            {
+              "name": "Hazelnut Syrup",
+              "quantity": 1,
+              "unitPrice": 110,
+              "totalPrice": 110,
+              "splitAmong": [
+                "vidushi"
+              ]
+            },
+            {
+              "name": "Soy Milk Short",
+              "quantity": 4,
+              "unitPrice": 130,
+              "totalPrice": 520,
+              "splitAmong": [
+                "Tushar",
+                "chittu",
+                "vidushi",
+                "ujjwal"
+              ]
+            },
+            {
+              "name": "GST",
+              "quantity": 1,
+              "unitPrice": 39,
+              "totalPrice": 39,
+              "splitAmong": [
+                "Tushar",
+                "vidushi",
+                "ujjwal",
+                "chittu"
+              ]
+            }
+          ],
+          "memberShares": {
+            "Tushar": 679.75,
+            "chittu": 139.75,
+            "vidushi": 249.75,
+            "ujjwal": 139.75
+          }
+        },
+        {
+          "id": 1797419744230,
+          "title": "Starbucks",
+          "amount": 819,
+          "paidBy": "Tushar",
+          "splitAmong": [
+            "Tushar",
+            "chittu",
+            "vidushi"
+          ],
+          "date": "16/12/2026",
+          "expenseType": "bill",
+          "items": [
+            {
+              "name": "Short Signature Hot Chocolate",
+              "quantity": 1,
+              "unitPrice": 540,
+              "totalPrice": 540,
+              "splitAmong": [
+                "Tushar"
+              ]
+            },
+            {
+              "name": "Hazelnut Syrup",
+              "quantity": 1,
+              "unitPrice": 110,
+              "totalPrice": 110,
+              "splitAmong": [
+                "chittu"
+              ]
+            },
+            {
+              "name": "Soy Milk Short",
+              "quantity": 1,
+              "unitPrice": 130,
+              "totalPrice": 130,
+              "splitAmong": [
+                "vidushi"
+              ]
+            },
+            {
+              "name": "GST",
+              "quantity": 1,
+              "unitPrice": 39,
+              "totalPrice": 39,
+              "splitAmong": [
+                "vidushi",
+                "chittu",
+                "Tushar"
+              ]
+            }
+          ],
+          "memberShares": {
+            "Tushar": 553,
+            "chittu": 123,
+            "vidushi": 143
+          }
+        }
+      ],
+      "id": "d-5hF0SLzas"
+    }
+  ],
   "goals": [
     {
       "id": "1",
@@ -99,5 +272,6 @@
       "deadline": "2028-12-16",
       "history": []
     }
-  ]
+  ],
+  "$schema": "./node_modules/json-server/schema.json"
 }

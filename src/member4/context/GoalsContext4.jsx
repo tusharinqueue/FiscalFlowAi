@@ -39,7 +39,18 @@ function GoalsProvider4Internal({ children }) {
 
   // Mount par json-server (http://localhost:3001/goals) se latest goals sync karna
   useEffect(() => {
-    syncCollectionOnMount('goals', initialLocalGoalsRef.current, setGoals)
+    syncCollectionOnMount(
+      'goals',
+      initialLocalGoalsRef.current,
+      setGoals,
+      'm4-goals',
+      'm4-goals-updated',
+    )
+    const onExternalUpdate = (event) => {
+      if (Array.isArray(event?.detail)) setGoals(event.detail)
+    }
+    window.addEventListener('m4-goals-updated', onExternalUpdate)
+    return () => window.removeEventListener('m4-goals-updated', onExternalUpdate)
   }, [setGoals])
 
   // Sabhi goals mein ab tak jitna paisa save hua hai uska total (useMemo taaki har render pe recalculate na ho)

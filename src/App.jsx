@@ -1,10 +1,11 @@
-import { lazy, Suspense } from 'react'
+import { lazy, Suspense, useEffect } from 'react'
 import { BrowserRouter, Routes, Route, Navigate, Outlet } from 'react-router-dom'
 import { AuthProvider } from './shared/context/AuthContext'
 import { TransactionsProvider } from './shared/context/TransactionsContext'
 import { ThemeProvider } from './member3/context/ThemeContext'
 import Member1Layout from './member1/components/Member1Layout'
 import { GoalsProvider4 } from './member4/context/GoalsContext4'
+import { syncAllModulesToServer } from './shared/services/jsonServerSync'
 
 // Unified spatial glassmorphism stylesheet
 import './styles/spatial-ui.css'
@@ -29,6 +30,15 @@ function PageFallback() {
 }
 
 function App() {
+  useEffect(() => {
+    syncAllModulesToServer()
+    const onFocus = () => {
+      syncAllModulesToServer()
+    }
+    window.addEventListener('focus', onFocus)
+    return () => window.removeEventListener('focus', onFocus)
+  }, [])
+
   return (
     <ThemeProvider>
       <BrowserRouter>

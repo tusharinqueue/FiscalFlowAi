@@ -55,7 +55,18 @@ export default function Subscriptions2() {
 
   // Hydrate subscriptions from json-server (http://localhost:3001/subscriptions) when online
   useEffect(() => {
-    syncCollectionOnMount('subscriptions', initialLocalSubsRef.current, setSubscriptions)
+    syncCollectionOnMount(
+      'subscriptions',
+      initialLocalSubsRef.current,
+      setSubscriptions,
+      'subscriptions',
+      'm2-subscriptions-updated',
+    )
+    const onExternalUpdate = event => {
+      if (Array.isArray(event?.detail)) setSubscriptions(event.detail)
+    }
+    window.addEventListener('m2-subscriptions-updated', onExternalUpdate)
+    return () => window.removeEventListener('m2-subscriptions-updated', onExternalUpdate)
   }, [setSubscriptions])
 
   const { searchTerm, category, status, cycle } = filters

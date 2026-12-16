@@ -42,7 +42,18 @@ export function SplitwiseProvider({ children }) {
 
   // Hydrate groups from json-server (http://localhost:3001/groups) when available
   useEffect(() => {
-    syncCollectionOnMount('groups', initialLocalGroupsRef.current, setGroups)
+    syncCollectionOnMount(
+      'groups',
+      initialLocalGroupsRef.current,
+      setGroups,
+      'm3-groups',
+      'm3-groups-updated',
+    )
+    const onExternalUpdate = event => {
+      if (Array.isArray(event?.detail)) setGroups(event.detail)
+    }
+    window.addEventListener('m3-groups-updated', onExternalUpdate)
+    return () => window.removeEventListener('m3-groups-updated', onExternalUpdate)
   }, [setGroups])
 
   // Find the currently opened group object from state
