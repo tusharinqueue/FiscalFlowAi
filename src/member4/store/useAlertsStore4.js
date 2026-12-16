@@ -16,6 +16,7 @@ export const useAlertsStore4 = create((set, get) => ({
   // Saare dismiss kiye hue alerts wapas lane ke liye
   resetDismissed: () => set({ dismissedIds: [] }),
 
+  // Ye action alert banner ko show/hide toggle karne ke liye use kiya hai
   toggleBanner: () => set((state) => ({ isBannerOpen: !state.isBannerOpen })),
 
   // Filter pill ('all' | 'urgent' | 'overdue' | 'celebration') update karne ke liye
@@ -32,6 +33,7 @@ export const useAlertsStore4 = create((set, get) => ({
       const target = Number(goal.target) || 0
       const percent = target > 0 ? (current / target) * 100 : 0
       const remaining = Math.max(target - current, 0)
+      // Alert message mein bacha hua paisa readable $ format mein dikhane ke liye ye helper banaya hai
       const formatMoney = (n) => '$' + Number(n).toLocaleString()
 
       // Agar goal 100% achieve ho gaya hai toh celebration alert dikhao aur aage deadline check skip karo

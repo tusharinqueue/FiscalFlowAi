@@ -20,6 +20,7 @@ const UNIT_OPTIONS = [
   { value: 'months', label: 'Months' }
 ]
 
+// Ye modal component user se naya goal form input lene aur live monthly investment preview dikhane ke liye use kiya hai
 export default function CreateGoalModal4({
   newGoal,
   touched,

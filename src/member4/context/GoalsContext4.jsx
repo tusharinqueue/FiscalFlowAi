@@ -23,6 +23,7 @@ export function GoalsProvider4({ children }) {
   return existing ? <>{children}</> : <GoalsProvider4Internal>{children}</GoalsProvider4Internal>
 }
 
+// Ye internal provider isliye alag banaya hai taaki agar parent mein provider pehle se ho toh hooks/localStorage dubara initialize na hon
 function GoalsProvider4Internal({ children }) {
   // Goals array ko localStorage ke 'm4-goals' key ke saath sync rakhte hain
   const [goals, setGoals] = useLocalStorage4('m4-goals', INITIAL_GOALS)

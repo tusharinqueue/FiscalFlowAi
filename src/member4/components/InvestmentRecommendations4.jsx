@@ -6,6 +6,7 @@ import { CURRENCY_META } from '../utils/investmentMath4'
 
 const CURRENCY_KEYS = Object.keys(CURRENCY_META)
 
+// Ye component live FX rates ke basis par FD/MF/Stocks investment cards aur API loading/error/empty states dikhane ke liye use kiya hai
 const InvestmentRecommendations4 = memo(function InvestmentRecommendations4({
   invData,
   fxRates,

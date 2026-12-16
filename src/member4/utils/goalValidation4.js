@@ -1,4 +1,5 @@
 // Ye utility file Create Goal aur Deposit forms ki saari client-side validation handle karti hai
+// Ye function Create Goal form submit/blur par saare inputs check karne ke liye use kiya hai taaki galat ya khali data save na ho
 export function validateGoalForm(values) {
   const errors = {}
 

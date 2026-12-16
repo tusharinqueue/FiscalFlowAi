@@ -26,6 +26,7 @@ export function useInvestment4(goal, monthsRemaining, isCompleted) {
   // Jab goal complete na ho aur kam se kam 1 month bacha ho tabhi API call karni hai
   const shouldFetch = Boolean(goal && !isCompleted && monthsRemaining > 0)
 
+  // Ye async function live FX API call karne (ya demo failure simulate karne) ke liye use kiya hai, saath mein AbortController race condition rokta hai
   const fetchMarketData = useCallback(async (shouldFail = false) => {
     if (!shouldFetch) return
 
@@ -101,14 +102,12 @@ export function useInvestment4(goal, monthsRemaining, isCompleted) {
     fetchMarketData(simulateFailure)
   }, [fetchMarketData, simulateFailure])
 
-  // Live mode aur Simulated Failure mode ke beech switch karne ka handler
+  // Live mode aur Simulated Failure mode ke beech switch karne ka handler (state update ke bahar fetch call karte hain taaki StrictMode mein double fetch na ho)
   const toggleSimulateFailure = useCallback(() => {
-    setSimulateFailure((prev) => {
-      const next = !prev
-      fetchMarketData(next)
-      return next
-    })
-  }, [fetchMarketData])
+    const next = !simulateFailure
+    setSimulateFailure(next)
+    fetchMarketData(next)
+  }, [simulateFailure, fetchMarketData])
 
   const goalCurrent = goal?.current
   const goalTarget = goal?.target
