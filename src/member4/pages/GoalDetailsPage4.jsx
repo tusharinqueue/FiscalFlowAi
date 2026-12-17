@@ -1,38 +1,20 @@
-// Ye single Goal Detail page hai (/goals/:id) — isme milestones, What-If simulator, live FX REST API recommendations, deposit form aur delete confirm milta hai
+// Ye single Goal Detail page hai (/goals/:id) — isme milestones, What-If simulator, deposit form aur delete confirm milta hai
 import React, { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useParams, Link, useNavigate } from 'react-router-dom'
 import { AlertCircle, AlertTriangle, Check, CheckCircle2, Target } from 'lucide-react'
 import { GoalIcon } from '../../components/ui/category-icon'
 import { useGoals4 } from '../hooks/useGoals4'
 import { withGoalsProvider } from '../components/withGoalsProvider4'
-import { useInvestment4 } from '../hooks/useInvestment4'
 import { useAlerts4 } from '../hooks/useAlerts4'
 import { validateDepositForm } from '../utils/goalValidation4'
 import InputField4 from '../components/InputField4'
 import Button4 from '../components/Button4'
 import '../styles/goals4.css'
 
-// Heavy analytics sections ko lazy-load kiya hai taaki main bundle light rahe
+// Heavy analytics section ko lazy-load kiya hai taaki main bundle light rahe
 const PredictiveSimulator4 = lazy(() => import('../components/PredictiveSimulator4'))
-const InvestmentRecommendations4 = lazy(() => import('../components/InvestmentRecommendations4'))
 
-// Goal ke timeframe ya deadline se approximate months remaining nikalne ka helper
-function getMonthsRemaining(g) {
-  if (!g) return 0
-  if (g.timeframeValue) return g.timeframeUnit === 'years' ? Number(g.timeframeValue) * 12 : Number(g.timeframeValue)
-  if (!g.deadline) return 0
-  const parts = g.deadline.split('-').map(Number)
-  const endDate = (parts.length === 3 && !parts.some(isNaN))
-    ? new Date(parts[0], parts[1] - 1, parts[2])
-    : new Date(g.deadline)
-  const today = new Date()
-  today.setHours(0, 0, 0, 0)
-  if (endDate <= today) return 0
-  const diffDays = Math.ceil((endDate - today) / (1000 * 60 * 60 * 24))
-  return Math.max(1, Math.ceil(diffDays / 30.44))
-}
-
-// Ye single Goal Detail page component kisi ek goal ki progress, milestones, simulator, FX investments aur deposit/delete actions dikhane ke liye use kiya hai
+// Ye single Goal Detail page component kisi ek goal ki progress, milestones, simulator aur deposit/delete actions dikhane ke liye use kiya hai
 function GoalDetailsPage4Base() {
   const { id } = useParams()
   const navigate = useNavigate()
@@ -61,10 +43,7 @@ function GoalDetailsPage4Base() {
   const remaining = goal ? Math.max(goalTarget - (Number(goal.current) || 0), 0) : 0
   const isCompleted = percent >= 100
 
-  const monthsRemaining = useMemo(() => getMonthsRemaining(goal), [goal])
-
-  // Live FX API hook + alerts hook
-  const investmentState = useInvestment4(goal, monthsRemaining, isCompleted)
+  // Alerts hook
   const { alerts } = useAlerts4(goal ? [goal] : [])
   const goalAlert = alerts[0]
 
@@ -241,25 +220,6 @@ function GoalDetailsPage4Base() {
                 paceStatus={simForecast.paceStatus}
                 paceMessage={simForecast.paceMessage}
                 formatMoney={formatMoney}
-              />
-            </Suspense>
-          )}
-
-          {!isCompleted && monthsRemaining > 0 && (
-            <Suspense fallback={<div className="investment-section"><div className="api-loader"><div className="spinner"></div> Loading investment module...</div></div>}>
-              <InvestmentRecommendations4
-                invData={investmentState.invData}
-                indices={investmentState.indices}
-                fetchedAt={investmentState.fetchedAt}
-                formatInSelectedCurrency={investmentState.formatInSelectedCurrency}
-                loadingApi={investmentState.loadingApi}
-                errorApi={investmentState.errorApi}
-                isEmptyApi={investmentState.isEmptyApi}
-                refresh={investmentState.refresh}
-                calculateRequiredMonthly={investmentState.calculateRequiredMonthly}
-                calculateTotalReturn={investmentState.calculateTotalReturn}
-                remaining={remaining}
-                monthsRemaining={monthsRemaining}
               />
             </Suspense>
           )}
