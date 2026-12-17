@@ -4,8 +4,8 @@ import { Link, useLocation, useNavigate } from 'react-router-dom'
 import {
   ChevronRight,
   CreditCard,
-  Image,
   LayoutDashboard,
+  LogOut,
   RefreshCw,
   Search,
   Target,
@@ -15,7 +15,6 @@ import {
 } from 'lucide-react'
 import { useAuth } from '../../shared/hooks/useAuth'
 import FiscalFlowLogo from '../../components/ui/fiscalflow-logo'
-import WallpaperModal from '../../components/ui/WallpaperModal'
 import ThemeToggle1 from './ThemeToggle1'
 import '../styles/navbar1.css'
 
@@ -96,12 +95,16 @@ export function SideDock() {
 }
 
 export default function Navbar1({ theme, onToggleTheme }) {
-  const { user } = useAuth()
+  const { user, logout } = useAuth()
   const { pathname } = useLocation()
   const navigate = useNavigate()
   const [searchOpen, setSearchOpen] = useState(false)
-  const [wallpaperOpen, setWallpaperOpen] = useState(false)
   const [query, setQuery] = useState('')
+
+  function handleSignOut() {
+    logout()
+    navigate('/login', { replace: true })
+  }
 
   const initials = user?.name
     ? user.name
@@ -159,17 +162,6 @@ export default function Navbar1({ theme, onToggleTheme }) {
         </button>
 
         <div className="m1-navbar__right">
-          <button
-            type="button"
-            className="ff-wallpaper-btn"
-            id="m1-nav-wallpaper"
-            title="Customize Background Wallpaper"
-            aria-label="Customize Background Wallpaper"
-            onClick={() => setWallpaperOpen(true)}
-          >
-            <Image size={17} aria-hidden="true" />
-          </button>
-
           <ThemeToggle1 theme={theme} onToggle={onToggleTheme} />
 
           <Link
@@ -186,6 +178,19 @@ export default function Navbar1({ theme, onToggleTheme }) {
               <span className="m1-profile-circle-btn__initials">{initials}</span>
             )}
           </Link>
+
+          <button
+            type="button"
+            className="m1-profile-circle-btn"
+            id="m1-nav-signout"
+            title="Sign Out"
+            aria-label="Sign Out"
+            onClick={handleSignOut}
+          >
+            <span className="m1-profile-circle-btn__icon" aria-hidden="true">
+              <LogOut size={17} />
+            </span>
+          </button>
         </div>
       </header>
 
@@ -208,8 +213,6 @@ export default function Navbar1({ theme, onToggleTheme }) {
           )
         })}
       </nav>
-
-      <WallpaperModal isOpen={wallpaperOpen} onClose={() => setWallpaperOpen(false)} />
 
       {searchOpen && (
         <div
