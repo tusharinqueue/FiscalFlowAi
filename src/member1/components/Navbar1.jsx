@@ -4,6 +4,7 @@ import { Link, useLocation, useNavigate } from 'react-router-dom'
 import {
   ChevronRight,
   CreditCard,
+  Image,
   LayoutDashboard,
   LogOut,
   RefreshCw,
@@ -15,6 +16,7 @@ import {
 } from 'lucide-react'
 import { useAuth } from '../../shared/hooks/useAuth'
 import FiscalFlowLogo from '../../components/ui/fiscalflow-logo'
+import WallpaperModal from '../../components/ui/WallpaperModal'
 import ThemeToggle1 from './ThemeToggle1'
 import '../styles/navbar1.css'
 
@@ -100,6 +102,7 @@ export default function Navbar1({ theme, onToggleTheme }) {
   const navigate = useNavigate()
   const [searchOpen, setSearchOpen] = useState(false)
   const [query, setQuery] = useState('')
+  const [wallpaperOpen, setWallpaperOpen] = useState(false)
 
   function handleSignOut() {
     logout()
@@ -182,6 +185,19 @@ export default function Navbar1({ theme, onToggleTheme }) {
           <button
             type="button"
             className="m1-profile-circle-btn"
+            id="m1-nav-wallpaper"
+            title="Customize Wallpaper"
+            aria-label="Customize Wallpaper"
+            onClick={() => setWallpaperOpen(true)}
+          >
+            <span className="m1-profile-circle-btn__icon" aria-hidden="true">
+              <Image size={17} />
+            </span>
+          </button>
+
+          <button
+            type="button"
+            className="m1-profile-circle-btn"
             id="m1-nav-signout"
             title="Sign Out"
             aria-label="Sign Out"
@@ -193,6 +209,11 @@ export default function Navbar1({ theme, onToggleTheme }) {
           </button>
         </div>
       </header>
+
+      <WallpaperModal
+        isOpen={wallpaperOpen}
+        onClose={() => setWallpaperOpen(false)}
+      />
 
       <nav className="m1-bottom-nav" id="m1-bottom-nav" aria-label="Mobile bottom navigation">
         {NAV_LINKS.map(item => {
